@@ -40,7 +40,7 @@ function evidenceFrom(snapshot, topic) {
     { label: 'Observed', value: new Date(p.latest.observedAt).toUTCString().slice(5, 22) },
     { label: 'Zone', value: `${p.zoneLabel} — ${p.zoneName}` },
     { label: 'Confidence', value: p.confidence },
-    { label: 'Baseline', value: '30-day rolling' },
+    { label: 'Baseline', value: snapshot.provenance.basePeriod },
   ];
   if (topic === 'coverage') {
     items.push({ label: 'Coverage', value: `${snapshot.coverage.percent}% of zones` });
@@ -54,13 +54,13 @@ function groundAnswer(snapshot) {
   const rising = g.velocity > 0;
   return {
     text:
-      `${p.zoneLabel} is at ${g.value}mm displacement, ${Math.abs(g.delta)}mm ${g.delta >= 0 ? 'above' : 'below'} its 30-day baseline of ${g.baseline}mm. ` +
+      `${p.zoneLabel} is at ${g.value}mm displacement, ${Math.abs(g.delta)}mm ${g.delta >= 0 ? 'above' : 'below'} its ${snapshot.provenance.basePeriod} of ${g.baseline}mm. ` +
       `The trend is ${rising ? 'rising' : 'falling'} at about ${Math.abs(g.velocity)}mm/day and ${g.acceleration >= 0 ? 'accelerating' : 'easing'} by ${Math.abs(g.acceleration)}mm/day². ` +
       `This is classified as ${g.level === 'anomaly' ? 'an anomaly that needs review' : g.level === 'watch' ? 'a watch item' : 'within normal range'}.`,
     reading:
       g.level === 'anomaly'
         ? 'A measured change of this size deserves field verification at the wall before any operational decision. It is not a confirmed hazard.'
-        : 'The signal remains inside the range this zone has shown over the last 30 days. Continued monitoring is appropriate.',
+        : `The signal remains inside the range this zone has shown over its ${snapshot.provenance.basePeriod}. Continued monitoring is appropriate.`,
     limits:
       'SAR movement is line-of-sight and cannot describe subsurface conditions. Cloud and acquisition geometry reduce confidence.',
     followUps: ['Why is it moving?', 'How does this compare with last month?', 'What should I check in the field?'],

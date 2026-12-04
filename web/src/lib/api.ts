@@ -5,6 +5,7 @@ export type User = {
   initials: string;
   jobTitle: string;
   role: string;
+  god?: boolean;
   language: string;
   organisation: { id: string; name: string; plan: string };
 };

@@ -1,16 +1,26 @@
 /**
- * Seed the SIMORA database with a coherent demonstration workspace:
- * one organisation, three Zimbabwean mines, monitored zones and 400 days of
- * daily satellite observation records.
+ * Seed the SIMORA demonstration workspace.
  *
- * The generator is deterministic, so the demo is reproducible, and every
- * figure shown in the application is computed from these records.
+ * Two kinds of mine live here:
+ *   1. Synthetic mines (Filabusi, Gwanda) with 400 days of deterministic daily
+ *      records, so the demo is reproducible.
+ *   2. Mutorashanga, which is `real: true`. Its observations are NOT generated
+ *      here — they come from live Copernicus Sentinel-2 passes through
+ *      `server/src/ingest.js`. Seeding only creates the mine and its zones.
+ *
+ * The writer is injected so the same definitions can seed local SQLite
+ * (synchronous) or Turso (batched, asynchronous) without duplicating data.
  */
-import { db, run, nowIso, isEmpty } from './db.js';
+import { db, run, all, get, nowIso, isEmpty } from './db.js';
 import { hashPassword } from './auth.js';
 
 const DAY = 86_400_000;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+export const ORG_ID = 'org_simora_mining';
+
+export const GOD_EMAIL = 'tanakazinyengere2@gmail.com';
+export const GOD_PASSWORD = 'QW12qw!@AS21';
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -32,11 +42,13 @@ function hashString(text) {
   return h >>> 0;
 }
 
-const ORG_ID = 'org_simora_mining';
-const TODAY = new Date();
-TODAY.setUTCHours(6, 12, 0, 0);
+const today = () => {
+  const date = new Date();
+  date.setUTCHours(6, 12, 0, 0);
+  return date;
+};
 
-const mines = [
+export const mines = [
   {
     id: 'mine_mutorashanga',
     name: 'Mutorashanga',
@@ -48,6 +60,10 @@ const mines = [
     latitude: -17.056,
     longitude: 30.553,
     area_ha: 412,
+    // Half-width of the mine footprint used to place zones on the ground and
+    // to size the Sentinel-2 sample windows.
+    extent_km: 1.1,
+    real: true,
     boundary: [
       [0.08, 0.1], [0.92, 0.08], [0.94, 0.9], [0.1, 0.92],
     ],
@@ -71,6 +87,7 @@ const mines = [
     latitude: -20.32,
     longitude: 29.36,
     area_ha: 268,
+    extent_km: 0.9,
     boundary: [[0.1, 0.08], [0.93, 0.12], [0.9, 0.88], [0.14, 0.9]],
     zones: [
       { code: 'main_wall', name: 'Main wall', cls: 'extraction', area: 84, priority: 'P0', x: 0.36, y: 0.34, shape: [[0.2, 0.18], [0.5, 0.2], [0.52, 0.5], [0.22, 0.48]] },
@@ -92,6 +109,7 @@ const mines = [
     latitude: -20.94,
     longitude: 29.0,
     area_ha: 186,
+    extent_km: 0.75,
     boundary: [[0.12, 0.1], [0.9, 0.1], [0.88, 0.86], [0.16, 0.9]],
     zones: [
       { code: 'access', name: 'Access corridor', cls: 'transportation', area: 26, priority: 'P1', x: 0.42, y: 0.28, shape: [[0.28, 0.14], [0.56, 0.16], [0.58, 0.4], [0.3, 0.38]] },
@@ -104,20 +122,28 @@ const mines = [
   },
 ];
 
+/** Latitude/longitude of a zone centroid, derived from its normalised map position. */
+export function zoneLatLon(mine, zone) {
+  const kmPerDegLat = 111.32;
+  const kmPerDegLon = 111.32 * Math.cos((mine.latitude * Math.PI) / 180);
+  return {
+    latitude: mine.latitude + (0.5 - zone.y) * (2 * mine.extent_km) / kmPerDegLat,
+    longitude: mine.longitude + (zone.x - 0.5) * (2 * mine.extent_km) / kmPerDegLon,
+  };
+}
+
 function seasonal(dayOfYear) {
   return clamp(0.5 + 0.5 * Math.cos((2 * Math.PI * (dayOfYear - 20)) / 365), 0, 1);
 }
 
 function recentRainPattern(days) {
-  // A fixed seven-day wet sequence ending with the latest pass, so the seeded
-  // demonstration reads the same way each time it is generated.
   const pattern = [1.2, 0.4, 3.2, 0.8, 2.1, 0.2, 3.2];
   return Array.from({ length: days }, (_, i) => pattern[i % pattern.length]);
 }
 
 function seedRain(mineId, days) {
   const rand = mulberry32(hashString(`${mineId}-rain`));
-  const start = new Date(TODAY.getTime() - (days - 1) * DAY);
+  const start = new Date(today().getTime() - (days - 1) * DAY);
   const recent = recentRainPattern(7);
   return Array.from({ length: days }, (_, i) => {
     const date = new Date(start.getTime() + i * DAY);
@@ -132,8 +158,8 @@ function seedRain(mineId, days) {
   });
 }
 
-function seedMine(mine) {
-  run(
+function seedMine(w, mine, days = 400) {
+  w.run(
     `INSERT INTO mines (id, organisation_id, name, location, province, mine_type, commodity, licence_ref, licence_status,
       latitude, longitude, area_ha, operating_status, boundary_json, operations_json, created_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -142,17 +168,19 @@ function seedMine(mine) {
     JSON.stringify(mine.boundary), JSON.stringify(mine.operations), nowIso(),
   );
 
-  const days = 400;
   const rain = seedRain(mine.id, days);
-  const start = new Date(TODAY.getTime() - (days - 1) * DAY);
+  const start = new Date(today().getTime() - (days - 1) * DAY);
 
   for (const [zoneIndex, zone] of mine.zones.entries()) {
-    run(
+    w.run(
       `INSERT INTO zones (id, mine_id, code, name, classification, area_ha, priority, display_order, map_x, map_y, shape_json)
        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
       `${mine.id}_${zone.code}`, mine.id, zone.code, zone.name, zone.cls, zone.area,
       zone.priority, zoneIndex, zone.x, zone.y, JSON.stringify(zone.shape),
     );
+
+    // Real-data mines get their observations from Copernicus ingestion.
+    if (mine.real) continue;
 
     const rand = mulberry32(hashString(`${mine.id}-${zone.code}`));
     let water = 34 + rand() * 18;
@@ -195,11 +223,11 @@ function seedMine(mine) {
       const valid = clamp(96 - cloud * 0.18 - rand() * 4, 62, 99);
       const sensor = i % 6 === 0 ? 'Sentinel-1' : 'Sentinel-2';
 
-      run(
+      w.run(
         `INSERT INTO observations (id, mine_id, zone_id, observed_at, sensor, valid_pixels_pct, cloud_pct,
           displacement_mm, rainfall_mm, ndvi, ndwi, ndmi, water_level_pct, dust_pm10, pm2_5, temp_c, humidity_pct,
-          wind_kph, wind_deg, fos, seismic_mm_s)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          wind_kph, wind_deg, fos, seismic_mm_s, source)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         `obs_${mine.id}_${zone.code}_${i}`,
         mine.id, `${mine.id}_${zone.code}`, date.toISOString(), sensor,
         Number(valid.toFixed(1)), Number(cloud.toFixed(1)),
@@ -207,14 +235,15 @@ function seedMine(mine) {
         Number(ndmi.toFixed(3)), Number(water.toFixed(1)), Number(dust.toFixed(0)),
         Number((dust * 0.45).toFixed(0)), Number(temp.toFixed(1)), Number(humidity.toFixed(0)),
         Number(wind.toFixed(0)), Number(windDeg.toFixed(0)), Number(fos.toFixed(2)), Number(seismic.toFixed(1)),
+        'model',
       );
     }
   }
 }
 
-function seedRecords(mine) {
-  const created = new Date(TODAY.getTime() - 1 * DAY).toISOString();
-  run(
+function seedRecords(w, mine) {
+  const created = new Date(today().getTime() - 1 * DAY).toISOString();
+  w.run(
     `INSERT INTO records (id, mine_id, zone_id, kind, title, summary, status, assignee, pages, created_by, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     `rec_${mine.id}_weekly`, mine.id, null, 'Report',
@@ -223,62 +252,94 @@ function seedRecords(mine) {
     'final', 'J. Moyo', 6, 'J. Moyo', created, created,
   );
   const zone = mine.zones.find((z) => z.code === mine.scenario.bumpZone) || mine.zones[0];
-  run(
+  w.run(
     `INSERT INTO records (id, mine_id, zone_id, kind, title, summary, status, assignee, pages, created_by, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     `rec_${mine.id}_investigation`, mine.id, `${mine.id}_${zone.code}`, 'Investigation',
     `Investigation — ${zone.name} displacement`,
-    `Review of movement against the 30-day baseline in ${zone.name}.`,
+    `Review of movement against the established baseline in ${zone.name}.`,
     'in_review', 'J. Moyo', null, 'J. Moyo',
-    new Date(TODAY.getTime() - 2 * DAY).toISOString(),
-    new Date(TODAY.getTime() - 2 * DAY).toISOString(),
+    new Date(today().getTime() - 2 * DAY).toISOString(),
+    new Date(today().getTime() - 2 * DAY).toISOString(),
   );
 }
 
-export function seed({ force = false } = {}) {
-  if (!force && !isEmpty()) {
+export const PEOPLE = [
+  { id: 'usr_moyo', email: 'j.moyo@simora.africa', name: 'J. Moyo', initials: 'JM', role: 'owner', title: 'Geotechnical Officer', god: 0 },
+  { id: 'usr_ncube', email: 'a.ncube@simora.africa', name: 'A. Ncube', initials: 'AN', role: 'ehs_officer', title: 'EHS Officer', god: 0 },
+  { id: 'usr_dube', email: 't.dube@simora.africa', name: 'T. Dube', initials: 'TD', role: 'operations_manager', title: 'Operations Manager', god: 0 },
+  { id: 'usr_god', email: GOD_EMAIL, name: 'Tanaka Zinyengere', initials: 'TZ', role: 'owner', title: 'Platform Owner', god: 1 },
+];
+
+/**
+ * Write the workspace through any writer exposing run/get/exec.
+ * Password hashing is awaited by the caller (see `seed`).
+ */
+export async function seedWorkspace(w, { force = false } = {}) {
+  const existing = force ? 0 : (() => {
+    try {
+      return w.get('SELECT COUNT(*) AS n FROM mines').n;
+    } catch {
+      return 0;
+    }
+  })();
+  if (existing > 0) {
     console.log('[seed] database already populated; skipping');
     return;
   }
-  db.exec(`
+
+  w.exec(`
     DELETE FROM messages; DELETE FROM conversations; DELETE FROM records; DELETE FROM alerts;
     DELETE FROM observations; DELETE FROM zones; DELETE FROM mines; DELETE FROM sessions;
     DELETE FROM notification_preferences; DELETE FROM audit_logs; DELETE FROM users; DELETE FROM organisations;
   `);
 
-  run(
+  w.run(
     `INSERT INTO organisations (id, name, organisation_type, country_code, status, plan, created_at)
      VALUES (?,?,?,?,?,?,?)`,
     ORG_ID, 'Simora Mining Group', 'medium_scale_mining', 'ZW', 'active', 'Professional', nowIso(),
   );
 
-  const people = [
-    { id: 'usr_moyo', email: 'j.moyo@simora.africa', name: 'J. Moyo', initials: 'JM', role: 'owner', title: 'Geotechnical Officer' },
-    { id: 'usr_ncube', email: 'a.ncube@simora.africa', name: 'A. Ncube', initials: 'AN', role: 'ehs_officer', title: 'EHS Officer' },
-    { id: 'usr_dube', email: 't.dube@simora.africa', name: 'T. Dube', initials: 'TD', role: 'operations_manager', title: 'Operations Manager' },
-  ];
-  for (const person of people) {
-    run(
-      `INSERT INTO users (id, email, password_hash, full_name, initials, job_title, organisation_id, role, created_at)
-       VALUES (?,?,?,?,?,?,?,?,?)`,
-      person.id, person.email, hashPassword('simora2026'), person.name, person.initials,
-      person.title, ORG_ID, person.role, nowIso(),
+  for (const person of PEOPLE) {
+    const password = person.god ? GOD_PASSWORD : 'simora2026';
+    w.run(
+      `INSERT INTO users (id, email, password_hash, full_name, initials, job_title, organisation_id, role, created_at, is_god)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+      person.id, person.email, await hashPassword(password), person.name, person.initials,
+      person.title, ORG_ID, person.role, nowIso(), person.god,
     );
-    run(
+    w.run(
       `INSERT INTO notification_preferences (user_id, alerts_enabled, weekly_summary) VALUES (?,?,?)`,
       person.id, 1, 1,
     );
   }
 
   for (const mine of mines) {
-    seedMine(mine);
-    seedRecords(mine);
+    seedMine(w, mine);
+    seedRecords(w, mine);
   }
 
-  console.log(`[seed] created ${mines.length} mines with ${mines.length * 4 * 400} observation records`);
+  const synthetic = mines.filter((mine) => !mine.real);
+  console.log(
+    `[seed] workspace ready — ${mines.length} mines, ${synthetic.length * 4 * 400} modelled records; ` +
+      `real mines awaiting Copernicus ingestion: ${mines.filter((m) => m.real).map((m) => m.name).join(', ')}`,
+  );
+}
+
+function localWriter() {
+  return { run, all, get, exec: (sql) => db.exec(sql) };
+}
+
+export async function seed({ force = false } = {}) {
+  if (!force && !isEmpty()) {
+    console.log('[seed] database already populated; skipping');
+    return;
+  }
+  await seedWorkspace(localWriter(), { force: true });
 }
 
 if (process.argv[1] && process.argv[1].endsWith('seed.js')) {
-  seed({ force: process.argv.includes('--force') });
+  await seed({ force: process.argv.includes('--force') });
   console.log('[seed] demo login: j.moyo@simora.africa / simora2026');
+  console.log(`[seed] platform owner: ${GOD_EMAIL}`);
 }

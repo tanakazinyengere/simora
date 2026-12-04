@@ -7,12 +7,14 @@ import { hashPassword, verifyPassword, sessionToken, parseCookies, cookieOptions
 import { buildSnapshot, buildDetail } from './intelligence.js';
 import { answer } from './assistant.js';
 import { seed } from './seed.js';
+import { setRepo, sqliteRepo } from './repo.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 4000;
 
-seed();
+await seed();
+setRepo(sqliteRepo({ all, get }));
 
 app.use(express.json({ limit: '256kb' }));
 
@@ -42,14 +44,22 @@ function requireAuth(req, res, next) {
   next();
 }
 
-/** Every mine read is scoped to the user's organisation. */
+/** Every mine read is scoped to the user's organisation; platform owners see all. */
 function ownedMine(req, res) {
-  const mine = get('SELECT * FROM mines WHERE id = ? AND organisation_id = ?', req.params.id, req.user.organisation_id);
+  const mine = req.user.is_god
+    ? get('SELECT * FROM mines WHERE id = ?', req.params.id)
+    : get('SELECT * FROM mines WHERE id = ? AND organisation_id = ?', req.params.id, req.user.organisation_id);
   if (!mine) {
     res.status(404).json({ error: 'mine_not_found' });
     return null;
   }
   return mine;
+}
+
+function scopedMines(user) {
+  return user.is_god
+    ? all('SELECT * FROM mines ORDER BY rowid')
+    : all('SELECT * FROM mines WHERE organisation_id = ? ORDER BY rowid', user.organisation_id);
 }
 
 const publicUser = (user) => ({
@@ -59,17 +69,18 @@ const publicUser = (user) => ({
   initials: user.initials,
   jobTitle: user.job_title,
   role: user.role,
+  god: Boolean(user.is_god),
   language: user.preferred_language,
   organisation: { id: user.organisation_id, name: user.organisation_name, plan: user.organisation_plan },
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'simora-api' }));
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'missing_credentials' });
   const user = get('SELECT * FROM users WHERE lower(email) = lower(?)', String(email).trim());
-  if (!user || !verifyPassword(String(password), user.password_hash)) {
+  if (!user || !(await verifyPassword(String(password), user.password_hash))) {
     return res.status(401).json({ error: 'invalid_credentials' });
   }
   const token = sessionToken();
@@ -85,7 +96,7 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ user: publicUser(full) });
 });
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', async (req, res) => {
   const { name, email, password, jobTitle } = req.body || {};
   if (!name || !email || !password) return res.status(400).json({ error: 'missing_fields' });
   if (String(password).length < 8) return res.status(400).json({ error: 'weak_password' });
@@ -104,7 +115,7 @@ app.post('/api/auth/register', (req, res) => {
   run(
     `INSERT INTO users (id, email, password_hash, full_name, initials, job_title, organisation_id, role, created_at)
      VALUES (?,?,?,?,?,?,?,?,?)`,
-    id, String(email).trim(), hashPassword(String(password)), String(name).trim(), initials,
+    id, String(email).trim(), await hashPassword(String(password)), String(name).trim(), initials,
     jobTitle || 'Operations', org.id, 'analyst', nowIso(),
   );
   run('INSERT INTO notification_preferences (user_id, alerts_enabled, weekly_summary) VALUES (?,?,?)', id, 1, 1);
@@ -136,7 +147,7 @@ app.get('/api/auth/me', (req, res) => {
 });
 
 app.get('/api/mines', requireAuth, (req, res) => {
-  const mines = all('SELECT * FROM mines WHERE organisation_id = ? ORDER BY rowid', req.user.organisation_id);
+  const mines = scopedMines(req.user);
   res.json({
     mines: mines.map((mine) => {
       const snapshot = buildSnapshot(mine.id);
@@ -189,11 +200,13 @@ app.get('/api/mines/:id/records', requireAuth, (req, res) => {
 });
 
 app.get('/api/records', requireAuth, (req, res) => {
-  const rows = all(
-    `SELECT r.*, m.name AS mine_name FROM records r JOIN mines m ON m.id = r.mine_id
-     WHERE m.organisation_id = ? ORDER BY r.created_at DESC`,
-    req.user.organisation_id,
-  );
+  const rows = req.user.is_god
+    ? all(`SELECT r.*, m.name AS mine_name FROM records r JOIN mines m ON m.id = r.mine_id ORDER BY r.created_at DESC`)
+    : all(
+        `SELECT r.*, m.name AS mine_name FROM records r JOIN mines m ON m.id = r.mine_id
+         WHERE m.organisation_id = ? ORDER BY r.created_at DESC`,
+        req.user.organisation_id,
+      );
   res.json({ records: rows.map((row) => ({ ...row, zoneId: row.zone_id, mineName: row.mine_name })) });
 });
 
@@ -201,7 +214,9 @@ app.post('/api/records', requireAuth, (req, res) => {
   const { mineId, kind, title, summary, zoneCode } = req.body || {};
   if (!mineId || !kind || !title) return res.status(400).json({ error: 'missing_fields' });
   if (!['Investigation', 'Report', 'Document'].includes(kind)) return res.status(400).json({ error: 'bad_kind' });
-  const mine = get('SELECT * FROM mines WHERE id = ? AND organisation_id = ?', mineId, req.user.organisation_id);
+  const mine = req.user.is_god
+    ? get('SELECT * FROM mines WHERE id = ?', mineId)
+    : get('SELECT * FROM mines WHERE id = ? AND organisation_id = ?', mineId, req.user.organisation_id);
   if (!mine) return res.status(404).json({ error: 'mine_not_found' });
   const zone = zoneCode ? get('SELECT id FROM zones WHERE mine_id = ? AND code = ?', mineId, zoneCode) : null;
   const id = `rec_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -221,11 +236,13 @@ app.post('/api/records', requireAuth, (req, res) => {
 });
 
 app.patch('/api/records/:id', requireAuth, (req, res) => {
-  const record = get(
-    `SELECT r.* FROM records r JOIN mines m ON m.id = r.mine_id
-     WHERE r.id = ? AND m.organisation_id = ?`,
-    req.params.id, req.user.organisation_id,
-  );
+  const record = req.user.is_god
+    ? get('SELECT * FROM records WHERE id = ?', req.params.id)
+    : get(
+        `SELECT r.* FROM records r JOIN mines m ON m.id = r.mine_id
+         WHERE r.id = ? AND m.organisation_id = ?`,
+        req.params.id, req.user.organisation_id,
+      );
   if (!record) return res.status(404).json({ error: 'record_not_found' });
   const status = String(req.body?.status || '');
   if (!['open', 'in_review', 'closed', 'final'].includes(status)) {
@@ -237,7 +254,7 @@ app.patch('/api/records/:id', requireAuth, (req, res) => {
 });
 
 app.get('/api/alerts', requireAuth, (req, res) => {
-  const mines = all('SELECT id FROM mines WHERE organisation_id = ?', req.user.organisation_id);
+  const mines = scopedMines(req.user);
   const items = [];
   for (const mine of mines) {
     const snapshot = buildSnapshot(mine.id);
@@ -258,7 +275,7 @@ app.get('/api/search', requireAuth, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
   if (!q) return res.json({ results: [] });
   const results = [];
-  const mines = all('SELECT * FROM mines WHERE organisation_id = ?', req.user.organisation_id);
+  const mines = scopedMines(req.user);
   for (const mine of mines) {
     if (`${mine.name} ${mine.location} ${mine.commodity}`.toLowerCase().includes(q)) {
       results.push({ type: 'Mine', label: mine.name, meta: `${mine.location} • ${mine.commodity}`, mineId: mine.id, view: 'overview' });
@@ -293,7 +310,9 @@ app.get('/api/search', requireAuth, (req, res) => {
 app.post('/api/assistant', requireAuth, (req, res) => {
   const { mineId, message, context = '' } = req.body || {};
   if (!mineId || !message) return res.status(400).json({ error: 'missing_fields' });
-  const mine = get('SELECT * FROM mines WHERE id = ? AND organisation_id = ?', mineId, req.user.organisation_id);
+  const mine = req.user.is_god
+    ? get('SELECT * FROM mines WHERE id = ?', mineId)
+    : get('SELECT * FROM mines WHERE id = ? AND organisation_id = ?', mineId, req.user.organisation_id);
   if (!mine) return res.status(404).json({ error: 'mine_not_found' });
   const snapshot = buildSnapshot(mineId);
   if (!snapshot) return res.status(404).json({ error: 'no_intelligence' });

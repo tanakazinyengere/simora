@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, Sparkles } from 'lucide-react';
 import { api, type MineListItem, type Snapshot, type User } from './lib/api';
 import Splash from './components/Splash';
+import AuthSuccess from './components/AuthSuccess';
 import Landing from './views/Landing';
 import Overview from './views/Overview';
 import Detail from './views/Detail';
@@ -29,6 +30,7 @@ export default function App() {
   const [view, setView] = useState<View>({ name: 'overview' });
   const [sheets, setSheets] = useState<Sheets>({ mine: false, search: false, account: false, ask: { open: false, context: '' } });
   const [toast, setToast] = useState<string | null>(null);
+  const [authFlash, setAuthFlash] = useState(false);
   const overviewScroll = useRef(0);
 
   const notify = useCallback((message: string) => {
@@ -95,11 +97,19 @@ export default function App() {
   }, [user, mineId, mines, data?.mineId, loadSnapshot]);
 
   const onAuth = async (nextUser: User) => {
+    setAuthFlash(true);
+    const started = Date.now();
     setUser(nextUser);
-    const list = await api.mines();
-    setMines(list.mines);
-    if (list.mines.length) setMineId(list.mines[0].id);
+    try {
+      const list = await api.mines();
+      setMines(list.mines);
+      if (list.mines.length) setMineId(list.mines[0].id);
+    } catch {
+      /* the overview shows its own empty state */
+    }
     setView({ name: 'overview' });
+    const remaining = Math.max(0, 1350 - (Date.now() - started));
+    window.setTimeout(() => setAuthFlash(false), remaining);
   };
 
   const signOut = async () => {
@@ -162,6 +172,9 @@ export default function App() {
 
   if (!ready) return <Splash />;
   if (!user) return <Landing onAuth={onAuth} />;
+
+  /* Handover animation sits above the workspace for one beat after auth. */
+  const authOverlay = authFlash ? <AuthSuccess /> : null;
 
   return (
     <div className="min-h-screen overflow-x-clip relative">
@@ -327,6 +340,8 @@ export default function App() {
           <Sparkles size={22} />
         </button>
       )}
+
+      {authOverlay}
 
       {sheets.mine && (
         <MineSwitcher mines={mines} currentId={mineId || ''} onSelect={switchMine} onClose={() => setSheets((s) => ({ ...s, mine: false }))} />

@@ -136,3 +136,76 @@ docs/reference/          original UI artifact exports
   model; moving to Postgres/PostGIS and object storage is a repository-layer
   change, and the geospatial columns would become real geometries.
 - Forgot-password, email delivery and subscription billing are not implemented.
+
+---
+
+## Live Copernicus data (Mutorashanga)
+
+Mutorashanga is no longer modelled. Its observation records are produced by
+`server/src/copernicus.js` from real Sentinel-2 L2A passes:
+
+1. **Search** — STAC (`earth-search.aws.element84.com`) for every scene over the
+   mine footprint in the window, deduplicated to one pass per acquisition date.
+2. **Read pixels** — a small window of the public Cloud-Optimised GeoTIFFs
+   (`B03`, `B04`, `B08`, `B11`, `SCL`) covering the mine, opened with HTTP range
+   requests. The mine centre is projected to the tile's UTM CRS in code.
+3. **Per-zone statistics** — NDVI, NDWI, NDMI, usable-pixel share and cloud
+   share are computed from the actual pixels inside each zone, with the SCL band
+   masking shadow, cloud, cirrus and snow.
+4. **Real weather** — rainfall, temperature, humidity and wind from the
+   Open-Meteo historical archive; PM10/PM2.5 from the CAMS air-quality archive.
+
+What Sentinel-2 cannot measure is geotechnical displacement. `displacement_mm`
+for these rows is an **optical surface-change index in millimetres-equivalent**
+derived from band differences between consecutive passes. It is documented as
+such, and is not InSAR line-of-sight movement. FoS is still the model estimate
+the engine has always used; water level is derived from measured NDWI and
+rainfall. The provenance block in the UI reports the real pass count and this
+limitation.
+
+### Running it
+
+```bash
+npm run bootstrap          # local SQLite: seed + live ingestion (≈6 min)
+npm run ingest             # re-ingest only, keep existing workspace
+npm run push               # copy the local workspace to Turso for the Worker
+npm run bootstrap:remote   # remote-only path: schema + seed + ingest in one go
+```
+
+The baseline window is reported from the data itself. With ~30 real passes the
+engine's "30 most recent observations" spans roughly a quarter, so the UI reads
+"90-day rolling baseline" rather than a hard-coded "30-day" claim.
+
+## Deployment (Cloudflare Workers)
+
+The API runs as a Cloudflare Worker (`worker/src/index.js`, Hono) against Turso,
+with the same engine and the same routes as the local Express server. The
+intelligence engine is shared: `server/src/repo.js` is the boundary, so the
+synchronous engine runs over a per-request in-memory mirror of Turso.
+
+- `wrangler.jsonc` — Worker entry, static assets from `web/dist`, SPA fallback.
+- `npm run build` — builds the web client **and** bundles `worker/dist/worker.js`.
+- Pushing to `master` triggers the Cloudflare Workers Build, which runs
+  `npm run build` and deploys with `wrangler.jsonc`.
+
+Required Cloudflare configuration (once):
+
+- Secret `TURSO_AUTH_TOKEN` — Workers & Pages → simoka → Settings → Variables.
+- `TURSO_DATABASE_URL` is set in `wrangler.jsonc` (`vars`).
+
+A daily GitHub Action (`.github/workflows/ingest.yml`) refreshes the real passes
+and publishes them to Turso. It needs the repository secret `TURSO_AUTH_TOKEN`.
+
+## Accounts
+
+| Account | Password | Access |
+| --- | --- | --- |
+| `tanakazinyengere2@gmail.com` | `QW12qw!@AS21` | Platform owner (`is_god`): every mine, every organisation |
+| `j.moyo@simora.africa` | `simora2026` | Demo workspace |
+| `a.ncube@simora.africa` / `t.dube@simora.africa` | `simora2026` | Demo workspace |
+
+Every newly registered account joins the demo organisation, so it sees the same
+live Mutorashanga intelligence immediately.
+
+Passwords use PBKDF2-SHA256 (150,000 iterations) through WebCrypto, so the same
+hash format works in Node and in the Worker.

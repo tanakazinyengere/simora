@@ -7,7 +7,7 @@
  * evidence quality and uncertainty, and never promotes an anomaly to a
  * confirmed hazard.
  */
-import { all, get } from './db.js';
+import { repo } from './repo.js';
 
 const DAY = 86_400_000;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -43,15 +43,6 @@ const parse = (value) => new Date(value);
 
 function dayNumber(date, origin) {
   return (parse(date) - origin) / DAY;
-}
-
-function zoneSeries(zoneId, days = 60) {
-  const rows = all(
-    `SELECT * FROM observations WHERE zone_id = ? ORDER BY observed_at DESC LIMIT ?`,
-    zoneId,
-    days,
-  ).reverse();
-  return rows;
 }
 
 function meanSeries(values) {
@@ -101,6 +92,11 @@ function analyseZone(zone, rows, coverage) {
   const prev = last14.slice(0, 7).map((r) => ({ x: dayNumber(r.observed_at, origin), y: r.displacement_mm }));
   const recent = last14.slice(7).map((r) => ({ x: dayNumber(r.observed_at, origin), y: r.displacement_mm }));
   const acceleration = slope(recent) - slope(prev);
+
+  const baselineSpanDays = Math.max(
+    1,
+    Math.round((parse(latest.observed_at) - parse(last30[0].observed_at)) / DAY),
+  );
 
   const rain24 = rows.slice(-1).reduce((a, r) => a + r.rainfall_mm, 0);
   const rain7 = rows.slice(-7).map((r) => r.rainfall_mm);
@@ -177,6 +173,7 @@ function analyseZone(zone, rows, coverage) {
     seismic: round(latest.seismic_mm_s, 1),
     anomalyScore: round(anomalyScore, 0),
     confidence: confidenceFor(latest, coverage, recencyHours),
+    baselineSpanDays,
     recencyHours: Math.max(0, Math.round(recencyHours)),
     coveragePct: coverage,
     series: last30.map((r) => ({
@@ -267,7 +264,7 @@ function headlineFor(primary, mine) {
       kicker: `Current intelligence • ${mine.name}`,
       title: 'Ground is shifting',
       subject: `${zoneName} — ${zoneId}`,
-      detail: `Movement is ${Math.abs(ground.delta).toFixed(1)}mm above the 30-day baseline. Not yet confirmed as a hazard.`,
+      detail: `Movement is ${Math.abs(ground.delta).toFixed(1)}mm above the ${primary.baselineSpanDays}-day baseline. Not yet confirmed as a hazard.`,
       tone: 'anomaly',
     };
   }
@@ -276,7 +273,7 @@ function headlineFor(primary, mine) {
       kicker: `Current intelligence • ${mine.name}`,
       title: 'Movement is drifting',
       subject: `${zoneName} — ${zoneId}`,
-      detail: `Displacement is ${Math.abs(ground.delta).toFixed(2)}mm from baseline and trending ${ground.velocity >= 0 ? 'up' : 'down'} at ${Math.abs(ground.velocity)}mm/day. A small change, but statistically unusual for this zone — worth watching.`,
+      detail: `Displacement is ${Math.abs(ground.delta).toFixed(2)}mm from the ${primary.baselineSpanDays}-day baseline and trending ${ground.velocity >= 0 ? 'up' : 'down'} at ${Math.abs(ground.velocity)}mm/day. A small change, but statistically unusual for this zone — worth watching.`,
       tone: 'watch',
     };
   }
@@ -317,10 +314,11 @@ function zoneSummary(zone) {
 }
 
 export function buildSnapshot(mineId) {
-  const mine = get('SELECT * FROM mines WHERE id = ?', mineId);
+  const data = repo();
+  const mine = data.mine(mineId);
   if (!mine) return null;
-  const zones = all('SELECT * FROM zones WHERE mine_id = ? ORDER BY display_order', mineId);
-  const rows = all('SELECT * FROM observations WHERE mine_id = ? ORDER BY observed_at ASC', mineId);
+  const zones = data.zones(mineId);
+  const rows = data.observationsByMine(mineId);
   if (!rows.length) return null;
 
   const latestByZone = new Map();
@@ -351,7 +349,7 @@ export function buildSnapshot(mineId) {
       pushChange(
         'Ground displacement',
         zone.displacement.level === 'anomaly' ? 'Ground displacement' : 'Ground movement',
-        `${zone.zoneLabel || labelForZone(zone)} • vs 30-day baseline`,
+        `${zone.zoneLabel || labelForZone(zone)} • vs ${zone.baselineSpanDays}-day baseline`,
         fmtMm(delta),
         30 + Math.abs(zone.displacement.z) * 10,
         `ground-${zone.id}`,
@@ -382,15 +380,7 @@ export function buildSnapshot(mineId) {
   const nextPass = new Date(parse(latest.observed_at).getTime() + 6 * 3_600_000).toISOString();
 
   const sensorsOnline = round(clamp(88 + (latest.valid_pixels_pct - 90) * 0.6, 62, 99), 0);
-  const records = get(
-    `SELECT
-       SUM(CASE WHEN kind = 'Investigation' THEN 1 ELSE 0 END) AS investigations,
-       SUM(CASE WHEN kind = 'Report' THEN 1 ELSE 0 END) AS reports,
-       SUM(CASE WHEN kind = 'Document' THEN 1 ELSE 0 END) AS documents,
-       COUNT(*) AS total
-     FROM records WHERE mine_id = ?`,
-    mineId,
-  );
+  const records = data.recordCounts(mineId) || {};
 
   const monitoringPriority = clamp(
     Math.round(
@@ -486,7 +476,7 @@ export function buildSnapshot(mineId) {
       observationDate: latestDate,
       processingDate: latestDate,
       coverage: `${coverage}% of zones reporting`,
-      basePeriod: '30-day rolling baseline',
+      basePeriod: `${primary.baselineSpanDays}-day rolling baseline`,
       limitations:
         'SAR movement is line-of-sight and requires field verification. Optical indicators are affected by cloud and sensor resolution. Detected change is not a confirmed hazard.',
       humanReview: alerts.some((a) => a.severity === 'review') ? 'Pending' : 'Not required',
@@ -510,10 +500,7 @@ export function buildSnapshot(mineId) {
 }
 
 function buildAlerts(mineId, analysed, latestDate) {
-  const stored = all(
-    `SELECT * FROM alerts WHERE mine_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 8`,
-    mineId,
-  );
+  const stored = repo().openAlerts(mineId, 8);
   const derived = [];
   for (const zone of analysed) {
     if (!zone.hasData) continue;
@@ -579,10 +566,7 @@ export function buildDetail(mineId, kind, zoneId) {
     : snapshot.zones.find((z) => z.code === snapshot.primary.zoneCode);
   const target = zone || snapshot.zones[0];
   const zoneIdResolved = target.id;
-  const rows = all(
-    `SELECT * FROM observations WHERE zone_id = ? ORDER BY observed_at ASC`,
-    zoneIdResolved,
-  );
+  const rows = repo().observationsByZone(zoneIdResolved);
   const recent = rows.slice(-30);
   const full = analyseZone({ id: zoneIdResolved, code: target.code, name: target.name, map_x: 0, map_y: 0, shape_json: '{}' }, rows.slice(-120), snapshot.coverage.percent);
 
@@ -611,7 +595,7 @@ export function buildDetail(mineId, kind, zoneId) {
   }));
 
   const interpretation = {
-    ground: `This is a measured change from the established 30-day baseline. It is localised, and it should be reviewed against field evidence before any operational decision.`,
+    ground: `This is a measured change from the established baseline. It is localised, and it should be reviewed against field evidence before any operational decision.`,
     rainfall: `Rainfall feeds the sump and raises pore pressure in the wall. Wet-season accumulation is expected; the relevant question is how quickly the ground responds after each event.`,
     environmental: `Vegetation indices are compared with the same seasonal window, not an annual average. A decline here may reflect rehabilitation stage, grazing or dust rather than a new impact.`,
     water: `Sump level reflects the balance of catchment runoff and pumping. A rising level with clear drains is not itself an incident, but it reduces freeboard and raises the consequence of a wall failure.`,

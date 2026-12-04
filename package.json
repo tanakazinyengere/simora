@@ -11,12 +11,21 @@
     "dev": "concurrently -n api,web -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm --workspace server run dev",
     "dev:web": "npm --workspace web run dev",
-    "seed": "npm --workspace server run seed",
-    "build": "npm --workspace web run build",
+    "seed": "node server/src/seed.js",
+    "bootstrap": "node server/src/bootstrap.js",
+    "bootstrap:remote": "node server/src/bootstrap.js --remote",
+    "ingest": "node server/src/bootstrap.js --ingest-only",
+    "build": "npm run build:web && npm run build:worker",
+    "build:web": "npm --workspace web run build",
+    "build:worker": "node worker/build.mjs",
+    "deploy": "npm run build && wrangler deploy",
     "start": "npm --workspace server run start",
     "typecheck": "npm --workspace web run typecheck"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "esbuild": "^0.25.12",
+    "hono": "^4.13.23",
+    "wrangler": "^4.171.0"
   }
 }

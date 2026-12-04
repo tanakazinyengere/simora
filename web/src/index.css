@@ -39,6 +39,45 @@ body {
 button {
   font: inherit;
   color: inherit;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.972);
+}
+
+button:not(:disabled):hover {
+  box-shadow: 0 8px 18px rgba(10, 25, 35, 0.12);
+}
+
+button:disabled {
+  cursor: progress;
+}
+
+/* Passes a soft highlight across a primary action on hover. */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-sheen::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -140%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-16deg);
+  transition: left 0.62s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:not(:disabled):hover::before {
+  left: 135%;
 }
 
 button:focus-visible,
@@ -451,6 +490,148 @@ select:focus-visible {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- authentication handover ---------- */
+
+.auth-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 42%, rgba(127, 200, 184, 0.22), transparent 68%),
+    linear-gradient(178deg, #16232e 0%, #1d3a46 60%, #2a5158 100%);
+  animation: auth-flash-in 0.28s ease both, auth-flash-out 0.5s ease 0.95s forwards;
+}
+
+.auth-flash__halo {
+  position: absolute;
+  width: min(70vmin, 520px);
+  height: min(70vmin, 520px);
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(159, 216, 200, 0.28), transparent 62%);
+  filter: blur(6px);
+  animation: auth-flash-halo 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.auth-flash__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.auth-flash__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+}
+
+.auth-flash__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.auth-flash__ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.2;
+}
+
+.auth-flash__ring-draw {
+  fill: none;
+  stroke: #9fd8c8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 465;
+  stroke-dashoffset: 465;
+  animation: auth-ring-draw 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.06s forwards;
+}
+
+.auth-flash__logo {
+  animation: auth-logo-lift 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.auth-flash__line {
+  margin: 20px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  animation: auth-line-in 0.5s ease 0.42s forwards;
+}
+
+.auth-flash__sub {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  animation: auth-line-in 0.5s ease 0.56s forwards;
+}
+
+@keyframes auth-flash-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-flash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes auth-flash-halo {
+  from {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes auth-ring-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auth-logo-lift {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes auth-line-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

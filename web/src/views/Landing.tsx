@@ -27,6 +27,7 @@ export default function Landing({ onAuth }: Props) {
       onAuth(result.user);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to sign in';
+      const status = (err as Error & { status?: number }).status;
       setError(
         message === 'invalid_credentials'
           ? 'That email and password do not match an account.'
@@ -34,7 +35,9 @@ export default function Landing({ onAuth }: Props) {
             ? 'An account already exists for that email.'
             : message === 'weak_password'
               ? 'Use at least 8 characters.'
-              : 'Could not reach the intelligence service. Is the API running?',
+              : message === 'database_not_configured' || status === 503
+                ? 'The workspace database is not configured for this deployment yet.'
+                : 'Could not reach the intelligence service. Check your connection and retry.',
       );
     } finally {
       setBusy(false);
@@ -98,14 +101,14 @@ export default function Landing({ onAuth }: Props) {
             </h1>
             <p className="mt-5 max-w-[480px] text-[16px] sm:text-[17px] leading-relaxed text-white/75">
               SIMORA reads Sentinel-1 and Sentinel-2 passes over your mine, compares every zone against its own
-              30-day baseline, and turns the change into evidence you can act on.
+              rolling baseline, and turns the change into evidence you can act on.
             </p>
 
             <dl className="mt-9 grid max-w-[520px] grid-cols-3 gap-3">
               {[
                 { k: '3', v: 'mines monitored' },
-                { k: '4,800', v: 'observation records' },
-                { k: '30-day', v: 'rolling baseline' },
+                { k: '26', v: 'live Sentinel-2 passes' },
+                { k: 'rolling', v: 'baseline per zone' },
               ].map((item) => (
                 <div key={item.v} className="rounded-2xl border border-white/12 bg-white/[0.055] px-3.5 py-3 backdrop-blur-sm">
                   <dt className="text-[21px] font-semibold text-white tabular tracking-tight">{item.k}</dt>
@@ -186,7 +189,7 @@ export default function Landing({ onAuth }: Props) {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full h-12 rounded-2xl bg-[var(--ink)] text-white text-[14px] font-semibold tracking-[-0.01em] disabled:opacity-60 transition-transform active:scale-[0.995]"
+                  className="btn-sheen w-full h-12 rounded-2xl bg-[var(--ink)] text-white text-[14px] font-semibold tracking-[-0.01em] disabled:opacity-60"
                 >
                   {busy ? 'Verifying…' : mode === 'login' ? 'Enter SIMORA' : 'Create account and enter'}
                 </button>
@@ -202,7 +205,7 @@ export default function Landing({ onAuth }: Props) {
                 type="button"
                 onClick={demo}
                 disabled={busy}
-                className="mt-3 w-full h-12 rounded-2xl border border-[var(--line)] bg-white text-[13.5px] font-medium flex items-center justify-center gap-2 hover:bg-[var(--surface-2)] disabled:opacity-60"
+                className="btn-sheen mt-3 w-full h-12 rounded-2xl border border-[var(--line)] bg-white text-[13.5px] font-medium flex items-center justify-center gap-2 hover:bg-[var(--surface-2)] disabled:opacity-60"
               >
                 <ShieldCheck size={16} className="text-[var(--accent)]" />
                 Open the demo mine

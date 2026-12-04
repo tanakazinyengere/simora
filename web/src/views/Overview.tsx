@@ -296,7 +296,7 @@ export default function Overview({
               {[
                 { label: 'Velocity', value: `${primary.ground.velocity.toFixed(2)} mm/day` },
                 { label: 'Acceleration', value: `${primary.ground.acceleration >= 0 ? '+' : ''}${primary.ground.acceleration.toFixed(2)} mm/day²` },
-                { label: '30-day change', value: `${primary.ground.cumulative.toFixed(1)} mm` },
+                { label: 'Cumulative change', value: `${primary.ground.cumulative.toFixed(1)} mm` },
               ].map((metric) => (
                 <div key={metric.label} className="flex-1 px-2 first:pl-0 min-w-0">
                   <p className="text-[11px] uppercase tracking-wide text-[var(--faint)]">{metric.label}</p>
@@ -618,7 +618,7 @@ export default function Overview({
             height={190}
           />
           <p className="text-[11.5px] text-[var(--muted)] mt-2">
-            Rainfall shown scaled for comparison. Movement baseline {primary.ground.baseline.toFixed(1)} mm over 30 days.
+            Rainfall shown scaled for comparison. Movement baseline {primary.ground.baseline.toFixed(1)} mm over {snapshot.provenance.basePeriod}.
           </p>
         </div>
       </Section>

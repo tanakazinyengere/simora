@@ -14,3 +14,8 @@ server/snap.json
 .dev.vars
 *.local
 .DS_Store
+worker/dist/
+.wrangler/
+server/bootstrap.log
+server/.turso-token
+*.log

@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "simoka",
+  "main": "worker/dist/worker.js",
+  "compatibility_date": "2026-12-04",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "TURSO_DATABASE_URL": "libsql://simora-snashco.aws-ap-southeast-1.turso.io"
+  }
+  // TURSO_AUTH_TOKEN is a secret. Set it once with:
+  //   npx wrangler secret put TURSO_AUTH_TOKEN
+  // or in the Cloudflare dashboard: Workers & Pages → simoka → Settings → Variables.
+}

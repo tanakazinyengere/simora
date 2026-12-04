@@ -187,7 +187,7 @@ export default function Detail({
               {[
                 { label: 'Velocity', value: `${detail.metrics.velocity.toFixed(2)} mm/day` },
                 { label: 'Acceleration', value: `${detail.metrics.acceleration >= 0 ? '+' : ''}${detail.metrics.acceleration.toFixed(2)} mm/day²` },
-                { label: '30-day change', value: `${detail.metrics.cumulative.toFixed(1)} mm` },
+                { label: 'Cumulative change', value: `${detail.metrics.cumulative.toFixed(1)} mm` },
                 { label: 'FoS', value: detail.metrics.fos.toFixed(2) },
               ].map((metric) => (
                 <div key={metric.label} className="min-w-0">

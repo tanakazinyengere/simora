@@ -12,6 +12,17 @@ export const DB_PATH = process.env.SIMORA_DB || join(dataDir, 'simora.db');
 export const db = new DatabaseSync(DB_PATH);
 db.exec(readFileSync(join(here, 'schema.sql'), 'utf8'));
 
+/** Additive migrations for databases created before a column existed. */
+function ensureColumn(table, column, ddl) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!columns.some((entry) => entry.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  }
+}
+ensureColumn('users', 'is_god', 'is_god INTEGER NOT NULL DEFAULT 0');
+ensureColumn('observations', 'scene_id', 'scene_id TEXT');
+ensureColumn('observations', 'source', "source TEXT NOT NULL DEFAULT 'model'");
+
 export const nowIso = () => new Date().toISOString();
 
 /** Deterministic id helper so seeded records stay stable across reseeds. */

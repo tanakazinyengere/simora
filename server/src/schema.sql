@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
   preferred_language TEXT NOT NULL DEFAULT 'en',
   organisation_id TEXT NOT NULL REFERENCES organisations(id),
   role TEXT NOT NULL DEFAULT 'viewer',
+  is_god INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 
@@ -88,6 +89,8 @@ CREATE TABLE IF NOT EXISTS observations (
   wind_deg REAL NOT NULL,
   fos REAL NOT NULL,
   seismic_mm_s REAL NOT NULL,
+  scene_id TEXT,
+  source TEXT NOT NULL DEFAULT 'model',
   UNIQUE (zone_id, observed_at)
 );
 
@@ -149,6 +152,13 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   entity_id TEXT,
   detail TEXT,
   created_at TEXT NOT NULL
+);
+
+-- Materialised engine output so the Worker serves intelligence in one small read.
+CREATE TABLE IF NOT EXISTS snapshots (
+  key TEXT PRIMARY KEY,
+  payload TEXT NOT NULL,
+  generated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS notification_preferences (
