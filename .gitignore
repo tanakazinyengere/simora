@@ -1,0 +1,16 @@
+node_modules/
+dist/
+web/dist/
+web/dev.log
+server/api.log
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+server/cookies.txt
+server/snap.json
+.cloud-attachments/
+.freebuff/
+.env
+.dev.vars
+*.local
+.DS_Store

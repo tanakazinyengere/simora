@@ -1,0 +1,467 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #dfe5e8;
+  --surface: #ffffff;
+  --surface-2: #f7f8f9;
+  --ink: #11181f;
+  --muted: #66727e;
+  --faint: #9aa5af;
+  --line: #dfe4e8;
+  --accent: #0f766e;
+  --accent-soft: #e4f0ee;
+  --amber: #a8540a;
+  --amber-soft: #fdf2df;
+  --blue: #2b6cb0;
+  --blue-soft: #e7f0f8;
+  --radius: 22px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #16232e;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  background: #16232e;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- surface language ---------- */
+
+.widget-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 10px 28px rgba(10, 25, 35, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.widget-dark {
+  background: rgba(18, 34, 46, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(4, 12, 18, 0.28);
+}
+
+.grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
+.rail {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > * {
+  scroll-snap-align: start;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.draw {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: draw 1.15s cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+}
+
+.fade-in {
+  animation: fade 0.32s ease both;
+}
+
+.slide-up {
+  animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rise-in {
+  animation: riseIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pulse-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: pulse 2.6s ease-out infinite;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.floaty {
+  animation: floaty 7s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+  }
+}
+
+.drift {
+  animation: drift 18s ease-in-out infinite;
+}
+
+/* ---------- opening sequence ---------- */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 110%, #6f8a80 0%, #2a4a52 42%, #16232e 78%),
+    #16232e;
+  animation: boot-veil 0.7s ease 2.15s forwards;
+}
+
+.boot__rings {
+  position: absolute;
+  width: min(150vmin, 1100px);
+  height: min(150vmin, 1100px);
+  opacity: 0.5;
+  animation: boot-breathe 10s ease-in-out infinite;
+}
+
+.boot__ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  transform-origin: center;
+  animation: ring-in 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.boot__sweep {
+  position: absolute;
+  inset: -20% -10%;
+  background: linear-gradient(105deg, transparent 42%, rgba(220, 245, 238, 0.18) 50%, transparent 58%);
+  transform: translateX(-60%);
+  animation: sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.55s both;
+}
+
+.boot__content {
+  position: relative;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.boot__tagline {
+  margin-top: 18px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  opacity: 0;
+  animation: fade 0.6s ease 1.05s forwards;
+}
+
+.boot__status {
+  margin-top: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  animation: fade 0.5s ease 1.25s forwards;
+}
+
+.boot__status span::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #9fd8c8;
+  margin-left: 8px;
+  animation: typing 1.2s steps(1) infinite;
+}
+
+.boot__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: linear-gradient(to top, rgba(9, 22, 30, 0.55), transparent);
+}
+
+@keyframes boot-veil {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes boot-breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(1.5deg);
+  }
+}
+
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-70%);
+  }
+  to {
+    transform: translateX(70%);
+  }
+}
+
+@keyframes typing {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* logo lockup */
+.logo-mark {
+  display: inline-flex;
+  align-items: baseline;
+  color: currentColor;
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+
+.logo-mark__letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.28em);
+  animation: letter-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.logo-mark__i {
+  position: relative;
+  display: inline-block;
+}
+
+.logo-mark__tick {
+  position: absolute;
+  top: 0.055em;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.055em;
+  height: 0.1em;
+}
+
+.logo-mark__bar {
+  display: block;
+  height: 0.035em;
+  width: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: bar-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.42s forwards;
+}
+
+.logo-mark__dot {
+  display: block;
+  width: 0.062em;
+  height: 0.062em;
+  border-radius: 999px;
+  background: currentColor;
+  transform: scale(0);
+  animation: dot-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.36s forwards;
+}
+
+@keyframes letter-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bar-grow {
+  to {
+    width: 0.16em;
+  }
+}
+
+@keyframes dot-pop {
+  to {
+    transform: scale(1);
+  }
+}
+
+/* landing */
+.landing-hero-halo {
+  position: absolute;
+  inset: -10% -30% auto;
+  height: 70vh;
+  background: radial-gradient(50% 60% at 50% 30%, rgba(127, 200, 184, 0.4), transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.contour-svg path {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: draw 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* chart helper */
+.chart-hit {
+  cursor: crosshair;
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  transform: translate(-50%, -110%);
+  background: rgba(17, 24, 31, 0.94);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(4, 12, 18, 0.3);
+}
+
+.chart-tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .boot {
+    display: none;
+  }
+}
