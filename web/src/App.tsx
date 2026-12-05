@@ -57,7 +57,7 @@ export default function App() {
       .then(async (result) => {
         if (cancelled) return;
         setUser(result.user);
-        setNeedsSetup(!localStorage.getItem(`simora.setupDone.${result.user.id}`));
+        setNeedsSetup(!result.user.god && !localStorage.getItem(`simora.setupDone.${result.user.id}`));
         const list = await api.mines();
         if (cancelled) return;
         setMines(list.mines);
@@ -102,7 +102,7 @@ export default function App() {
   }, [user, mineId, mines, data?.mineId, loadSnapshot]);
 
   const onAuth = async (nextUser: User) => {
-    setNeedsSetup(!localStorage.getItem(`simora.setupDone.${nextUser.id}`));
+    setNeedsSetup(!nextUser.god && !localStorage.getItem(`simora.setupDone.${nextUser.id}`));
     setAuthFlash(true);
     const started = Date.now();
     setUser(nextUser);

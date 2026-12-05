@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, LockKeyhole, Mail, Rocket, Satellite, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, LockKeyhole, Mail, Satellite, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 import { api, type User } from '../lib/api';
 
@@ -45,8 +45,9 @@ export default function Onboarding({ onAuth, onBack }: Props) {
     try {
       const result = await api.login(email, password);
       onAuth(result.user);
-    } catch {
-      setError('That email and password do not match an account.');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      setError(message === 'invalid_credentials' ? 'That email and password do not match an account.' : message || 'Sign in failed. Check your connection and try again.');
     } finally {
       setBusy(false);
     }

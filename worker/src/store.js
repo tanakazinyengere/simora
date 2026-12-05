@@ -17,7 +17,6 @@ const TABLES = [
   'observations',
   'alerts',
   'records',
-  'mine_setups',
   'conversations',
   'messages',
   'notification_preferences',
@@ -224,6 +223,7 @@ function createStore(client, tables) {
     async addMineSetup(setup) {
       if (!tables.mine_setups) tables.mine_setups = [];
       tables.mine_setups.push(setup);
+      await write('CREATE TABLE IF NOT EXISTS mine_setups (id TEXT PRIMARY KEY, organisation_id TEXT NOT NULL, user_id TEXT NOT NULL, name TEXT NOT NULL, location TEXT NOT NULL, latitude REAL, longitude REAL, documents TEXT, status TEXT NOT NULL DEFAULT \'pending_review\', created_at TEXT NOT NULL)', []);
       await write(
         `INSERT INTO mine_setups (id, organisation_id, user_id, name, location, latitude, longitude, documents, status, created_at)
          VALUES (?,?,?,?,?,?,?,?,?,?)`,

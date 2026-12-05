@@ -37,9 +37,9 @@ export default function Landing({ onAuth, onGetStarted }: Props) {
             ? 'An account already exists for that email.'
             : message === 'weak_password'
               ? 'Use at least 8 characters.'
-              : message === 'database_not_configured' || status === 503
+                              : message === 'database_not_configured' || status === 503
                 ? 'The workspace database is not configured for this deployment yet.'
-                : 'Could not reach the intelligence service. Check your connection and retry.',
+                : message || 'Sign in failed. Check your connection and try again.',
       );
     } finally {
       setBusy(false);
