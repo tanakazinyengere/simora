@@ -103,7 +103,12 @@ export default function Onboarding({ onAuth, onBack, startStep = 0 }: Props) {
 
             {step === 1 && (
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#2a5158]">Choose your plan</p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#2a5158]">Choose your plan</p>
+                  <button onClick={() => setStep(3)} className="text-[12px] font-semibold text-[var(--accent)] hover:underline">
+                    Already have an account? Login
+                  </button>
+                </div>
                 <h2 className="mt-3 text-[22px] font-semibold tracking-[-0.02em]">Pick the tier that fits your operation</h2>
                 <p className="mt-2 text-[13px] text-[var(--muted)]">Payments are in demo mode — selecting a plan lets you through.</p>
 
@@ -146,15 +151,6 @@ export default function Onboarding({ onAuth, onBack, startStep = 0 }: Props) {
                         <p className="mt-1 text-[12.5px] text-[var(--muted)]">{p.note}</p>
                         {p.featured && <span className="mt-2 inline-block text-[10.5px] uppercase tracking-wide text-[var(--accent)]">Recommended</span>}
                       </button>
-                      <div className="mt-3 pt-3 border-t border-[var(--line)]/60 flex items-center justify-between">
-                        <span className="text-[11.5px] text-[var(--muted)]">Already have an account?</span>
-                        <button
-                          onClick={() => setStep(3)}
-                          className="text-[12px] font-semibold text-[var(--accent)] hover:underline"
-                        >
-                          Login
-                        </button>
-                      </div>
                     </div>
                   ))}
                 </div>
