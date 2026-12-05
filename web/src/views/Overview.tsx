@@ -359,7 +359,7 @@ export default function Overview({
             icon={<Eye size={18} className="text-[var(--accent)]" />}
             value={`${weather.humidity}%`}
             label="Humidity"
-            note="Seasonal"
+            note={weather.humidity >= 70 ? 'High' : weather.humidity <= 40 ? 'Low' : 'Moderate'}
             spark={primary.series.map((r) => r.ndvi)}
             sparkColor="#2b6cb0"
           />
@@ -394,7 +394,7 @@ export default function Overview({
             icon={<Zap size={18} className="text-[#2b6cb0]" />}
             value={`M ${primary.seismic.toFixed(1)}`}
             label="Seismic"
-            note="Peak mm/s • below trigger"
+            note="Peak ground velocity"
           />
           <button onClick={() => onOpenDetail('environmental')} className="text-left widget-glass rounded-[24px] p-4 min-h-[138px]">
             <Truck size={18} className="text-[var(--accent)]" />

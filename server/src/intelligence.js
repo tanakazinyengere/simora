@@ -415,7 +415,7 @@ export function buildSnapshot(mineId) {
       confidence: primary.confidence,
       asOf: latestDate,
       dataAgeMinutes: Math.max(0, Math.round((Date.now() - parse(latestDate).getTime()) / 60_000)),
-      evidence: `${primary.latest.sensor} • Observed ${new Date(latestDate).toUTCString().slice(5, 22)} • Processed 07:40 • Confidence: ${primary.confidence}`,
+      evidence: `${primary.latest.sensor} • Observed ${new Date(latestDate).toUTCString().slice(5, 22)} • Confidence: ${primary.confidence}`,
     },
     primary: {
       zoneId: primary.id,
@@ -639,7 +639,7 @@ export function buildDetail(mineId, kind, zoneId) {
         kind === 'ground' ? `Above baseline in ${target.label}`
         : kind === 'rainfall' ? `Last 24 hours • ${full.rainfall.weekTotal}mm this week`
         : kind === 'environmental' ? `vs same seasonal window`
-        : kind === 'water' ? `Sump ${full.water.level}% • runoff low`
+        : kind === 'water' ? `Sump level ${full.water.level}%`
         : kind === 'slope' ? `${full.fos < 1.3 ? 'Caution' : 'Within tolerance'} • FoS`
         : kind === 'air' ? `${full.air.pm25} µg/m³ PM2.5`
         : `Valid pixels ${full.latest.validPixels}%`,
@@ -672,8 +672,8 @@ export function buildDetail(mineId, kind, zoneId) {
 function buildRelated(snapshot, zone, kind) {
   const related = [];
   const add = (id, title, sub, detailKind, code) => related.push({ id, title, sub, kind: detailKind, zone: code });
-  if (kind !== 'rainfall') add('rel-rain', 'Rainfall accumulation', `Catchment • 04 Dec`, 'rainfall', zone.code);
-  if (kind !== 'air') add('rel-dust', 'Dust signal near haul road', `${zone.label} • 03 Dec`, 'air', zone.code);
+  if (kind !== 'rainfall') add('rel-rain', 'Rainfall accumulation', `Catchment • ${zone.label}`, 'rainfall', zone.code);
+  if (kind !== 'air') add('rel-dust', 'Dust signal near haul road', `${zone.label} • air quality`, 'air', zone.code);
   if (kind !== 'slope') add('rel-slope', 'Slope stability', `Factor of safety ${zone.fos}`, 'slope', zone.code);
   if (kind !== 'environmental') add('rel-veg', 'Vegetation change', `${zone.label} • seasonal baseline`, 'environmental', zone.code);
   return related.slice(0, 3);

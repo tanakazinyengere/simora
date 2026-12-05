@@ -206,7 +206,7 @@ export default function Detail({
                 <div className="widget-glass rounded-[24px] p-4 flex items-center justify-between gap-4">
                   <div>
                     <p className="text-[14px] font-semibold">Sump level</p>
-                    <p className="text-[12px] text-[var(--muted)]">{detail.zone.label} • runoff low — drains clear</p>
+                    <p className="text-[12px] text-[var(--muted)]">{detail.zone.label} • {detail.metrics.water.toFixed(0)}% sump level</p>
                   </div>
                   <Ring value={detail.metrics.water} label="full" color="#2b6cb0" />
                 </div>
@@ -274,7 +274,7 @@ export default function Detail({
                     ['Baseline', detail.provenance.basePeriod],
                     ['Cloud', `${detail.metrics.cloud.toFixed(0)}%`],
                     ['Valid pixels', `${detail.metrics.validPixels.toFixed(0)}%`],
-                    ['Confidence', detail.provenance.humanReview === 'Pending' ? 'Medium — awaiting review' : 'Medium'],
+                    ['Confidence', detail.metrics.cloud > 40 || detail.metrics.validPixels < 80 ? 'Lower — cloud cover' : detail.provenance.humanReview === 'Pending' ? 'Medium — awaiting review' : 'High — reviewed'],
                     ['Human review', detail.provenance.humanReview],
                   ].map(([label, value]) => (
                     <div key={label} className="min-w-0">

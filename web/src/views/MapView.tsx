@@ -13,13 +13,11 @@ type Props = {
 };
 
 const LAYERS = ['Movement', 'Rainfall', 'Environment'] as const;
-const WINDOWS = ['Now', '6h', '12h', '24h'] as const;
 
 export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, onOpenAsk }: Props) {
   const [layer, setLayer] = useState<(typeof LAYERS)[number]>('Movement');
   const [showLayers, setShowLayers] = useState(false);
   const [showList, setShowList] = useState(true);
-  const [windowKey, setWindowKey] = useState<(typeof WINDOWS)[number]>('Now');
   const [selected, setSelected] = useState<string | null>(initialZone || snapshot.primary.zoneCode);
   const [locationStatus, setLocationStatus] = useState<string | null>(null);
 
@@ -127,21 +125,8 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
             )}
           </div>
 
-          <div className="mt-4 flex gap-2">
-            {WINDOWS.map((item) => (
-              <button
-                key={item}
-                onClick={() => setWindowKey(item)}
-                className={`flex-1 h-11 rounded-full text-[13px] font-medium ${
-                  windowKey === item ? 'bg-white text-[var(--ink)]' : 'bg-white/10 border border-white/20 text-white'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
           <p className="text-[11.5px] text-white/60 mt-2">
-            Showing the {windowKey === 'Now' ? 'latest satellite pass' : `${windowKey} projection`} • observed{' '}
+            Showing the latest satellite pass • observed{' '}
             {formatDate(snapshot.coverage.lastPass)} {formatTime(snapshot.coverage.lastPass)} UTC
           </p>
         </div>
@@ -185,7 +170,7 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
             <Sparkles size={16} /> Ask SIMORA about this area
           </button>
           <p className="text-[12px] text-white/70 leading-relaxed">
-            Pins show only listed observations. Zones are projected from the licensed footprint. Base map © OpenStreetMap contributors.
+            Pins show only listed observations. Zones are projected from the licensed footprint.
           </p>
         </div>
       </div>

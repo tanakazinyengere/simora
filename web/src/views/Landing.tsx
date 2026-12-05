@@ -34,7 +34,7 @@ export default function Landing({ onAuth, onGetStarted }: Props) {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-[1120px] flex-col px-5 sm:px-10 py-6 sm:py-9">
         <header className="flex items-center justify-between gap-4">
           <Logo size={30} animate={false} variant="white" className="text-white" />
-          <p className="text-[11.5px] text-white/60 tracking-wide">Filabusi · Gwanda · Mutorashanga</p>
+          <p className="text-[11.5px] text-white/60 tracking-wide">Satellite intelligence for mining</p>
         </header>
 
         <main className="flex-1 grid items-center gap-12 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
@@ -61,9 +61,9 @@ export default function Landing({ onAuth, onGetStarted }: Props) {
 
             <dl className="mt-6 lg:mt-9 grid max-w-[520px] grid-cols-3 gap-3">
               {[
-                { k: '3', v: 'mines monitored' },
-                { k: '26', v: 'live Sentinel-2 passes' },
-                { k: 'rolling', v: 'baseline per zone' },
+                { k: 'Live', v: 'mines monitored' },
+                { k: 'Live', v: 'Sentinel-2 passes' },
+                { k: 'Rolling', v: 'baseline per zone' },
               ].map((item) => (
                 <div key={item.v} className="rounded-2xl border border-white/12 bg-white/[0.055] px-3.5 py-3 backdrop-blur-sm">
                   <dt className="text-[21px] font-semibold text-white tabular tracking-tight">{item.k}</dt>
