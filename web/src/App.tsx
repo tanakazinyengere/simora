@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Search, Sparkles } from 'lucide-react';
+import { CalendarDays, Search, Sparkles } from 'lucide-react';
 import { api, type MineListItem, type Snapshot, type User } from './lib/api';
 import Splash from './components/Splash';
 import AuthSuccess from './components/AuthSuccess';
@@ -10,13 +10,15 @@ import Overview from './views/Overview';
 import Detail from './views/Detail';
 import MapView from './views/MapView';
 import Records from './views/Records';
+import Calendar from './views/Calendar';
 import { AccountSheet, AskSheet, MineSwitcher, SearchSheet } from './components/Sheets';
 
 type View =
   | { name: 'overview' }
   | { name: 'detail'; kind: string; zone?: string }
   | { name: 'map'; zone?: string }
-  | { name: 'records' };
+  | { name: 'records' }
+  | { name: 'calendar' };
 
 type Sheets = { mine: boolean; search: boolean; account: boolean; ask: { open: boolean; context: string } };
 
@@ -223,6 +225,17 @@ export default function App() {
               </button>
               <div className="flex items-center gap-2 shrink-0">
                 <button
+                  onClick={() => {
+                    overviewScroll.current = window.scrollY;
+                    setView({ name: 'calendar' });
+                    window.scrollTo({ top: 0 });
+                  }}
+                  className="w-10 h-10 rounded-full text-white grid place-items-center"
+                  aria-label="Calendar"
+                >
+                  <CalendarDays size={18} />
+                </button>
+                <button
                   onClick={() => setSheets((s) => ({ ...s, search: true }))}
                   className="w-10 h-10 rounded-full text-white grid place-items-center"
                   aria-label="Search"
@@ -325,6 +338,14 @@ export default function App() {
             mineName={snapshot.mine.name}
             onBack={backToOverview}
             onChanged={() => void loadSnapshot(snapshot.mine.id)}
+          />
+        )}
+
+        {snapshot && view.name === 'calendar' && (
+          <Calendar
+            snapshot={snapshot}
+            onBack={backToOverview}
+            onOpenDetail={openDetail}
           />
         )}
       </div>

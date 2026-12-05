@@ -290,7 +290,6 @@ export const api = {
     request<{
       user: User;
       preferences: { alertsEnabled: boolean; weeklySummary: boolean };
-      members: { id: string; name: string; email: string; role: string; initials: string; jobTitle: string }[];
       audit: { id: string; action: string; entity: string; detail: string | null; created_at: string }[];
     }>('/api/account'),
   preferences: (payload: { alertsEnabled: boolean; weeklySummary: boolean }) =>
