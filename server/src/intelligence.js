@@ -414,7 +414,7 @@ export function buildSnapshot(mineId) {
       needsReview: alerts.filter((a) => a.severity === 'review').length,
       confidence: primary.confidence,
       asOf: latestDate,
-      dataAgeMinutes: 18,
+      dataAgeMinutes: Math.max(0, Math.round((Date.now() - parse(latestDate).getTime()) / 60_000)),
       evidence: `${primary.latest.sensor} • Observed ${new Date(latestDate).toUTCString().slice(5, 22)} • Processed 07:40 • Confidence: ${primary.confidence}`,
     },
     primary: {
@@ -449,7 +449,6 @@ export function buildSnapshot(mineId) {
       waterLevel: primary.water.level,
       dust: primary.air.pm10 >= 60 ? 'Elevated' : primary.air.pm10 >= 40 ? 'Moderate' : 'Low',
       dustNote: primary.air.pm10 >= 60 ? 'Drifts toward haul road' : 'Within seasonal range',
-      waterQuality: { ph: 7.2, turbidity: 12, conductivity: 412 },
       temperatureTrend: primary.displacement.level === 'normal' ? 'Feels steady' : 'Warm, dry air',
     },
     zones: analysed.map(zoneSummary),

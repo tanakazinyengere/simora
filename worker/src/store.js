@@ -14,6 +14,7 @@ const TABLES = [
   'sessions',
   'mines',
   'zones',
+  'observations',
   'alerts',
   'records',
   'conversations',
@@ -79,8 +80,8 @@ function createStore(client, tables) {
   const repo = {
     mine: (id) => tables.mines.find((entry) => entry.id === id) || null,
     zones: (mineId) => zonesByMine.get(mineId) || [],
-    observationsByMine: () => [],
-    observationsByZone: () => [],
+    observationsByMine: (mineId) => obsByMine.get(mineId) || [],
+    observationsByZone: (zoneId) => obsByZone.get(zoneId) || [],
     openAlerts: (mineId, limit = 8) =>
       tables.alerts
         .filter((alert) => alert.mine_id === mineId && alert.status === 'open')

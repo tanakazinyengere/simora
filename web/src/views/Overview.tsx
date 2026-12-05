@@ -401,13 +401,6 @@ export default function Overview({
             <p className="text-[12px] font-medium mt-1.5">Equipment</p>
             <p className="text-[11px] text-[var(--faint)] mt-0.5">{snapshot.operations.haulRoad}</p>
           </button>
-          <button onClick={() => onOpenDetail('water')} className="text-left widget-glass rounded-[24px] p-4">
-            <p className="text-[12px] text-[var(--faint)]">Water Quality</p>
-            <p className="text-[22px] font-semibold mt-1 tabular">pH {weather.waterQuality.ph}</p>
-            <p className="text-[12px] text-[var(--muted)] mt-1">
-              Turbidity {weather.waterQuality.turbidity} NTU • {weather.waterQuality.conductivity} µS/cm
-            </p>
-          </button>
           <button onClick={() => onOpenDetail('coverage')} className="text-left widget-glass rounded-[24px] p-4">
             <p className="text-[12px] text-[var(--faint)]">Coverage • Freshness</p>
             <p className="text-[22px] font-semibold mt-1 tabular">{coverage.percent}%</p>
@@ -686,7 +679,7 @@ export default function Overview({
                 const dx = event.clientX - pointer.current.x;
                 pointer.current.active = false;
                 if (Math.abs(dx) > 46) onSwipeMine(dx > 0 ? -1 : 1);
-                else onOpenMineSwitcher();
+                else onOpenSearch();
               }}
               onPointerCancel={() => {
                 pointer.current.active = false;

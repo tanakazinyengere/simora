@@ -155,7 +155,6 @@ export type Snapshot = {
     waterLevel: number;
     dust: string;
     dustNote: string;
-    waterQuality: { ph: number; turbidity: number; conductivity: number };
     temperatureTrend: string;
   };
   zones: ZoneSummary[];
