@@ -471,13 +471,13 @@ export function buildSnapshot(mineId) {
       total: records.total || 0,
     },
     provenance: {
-      source: 'Sentinel-1 (SAR) and Sentinel-2 (optical) via Copernicus Data Space',
+      source: 'Sentinel-2 optical (Copernicus), Open-Meteo weather, CAMS air quality, USGS seismic',
       observationDate: latestDate,
       processingDate: latestDate,
       coverage: `${coverage}% of zones reporting`,
       basePeriod: `${primary.baselineSpanDays}-day rolling baseline`,
       limitations:
-        'SAR movement is line-of-sight and requires field verification. Optical indicators are affected by cloud and sensor resolution. Detected change is not a confirmed hazard.',
+        'Optical indicators are affected by cloud and sensor resolution. Seismic values are peak magnitude within 100 km, not site ground motion. Detected change is not a confirmed hazard.',
       humanReview: alerts.some((a) => a.severity === 'review') ? 'Pending' : 'Not required',
     },
     signals: withData.map((z) => ({

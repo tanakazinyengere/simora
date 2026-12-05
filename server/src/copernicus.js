@@ -241,7 +241,7 @@ export async function fetchWeather(latitude, longitude, startDate, endDate) {
   const url =
     `${ARCHIVE}?latitude=${latitude}&longitude=${longitude}` +
     `&start_date=${startDate}&end_date=${endDate}` +
-    '&daily=precipitation_sum,temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_max' +
+    '&daily=precipitation_sum,temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_max,wind_direction_10m_dominant' +
     '&timezone=UTC';
   const payload = await getJson(url);
   const daily = payload.daily || {};
@@ -252,8 +252,38 @@ export async function fetchWeather(latitude, longitude, startDate, endDate) {
       temperature: daily.temperature_2m_mean?.[index] ?? null,
       humidity: daily.relative_humidity_2m_mean?.[index] ?? null,
       windKph: daily.wind_speed_10m_max?.[index] ?? null,
+      windDeg: daily.wind_direction_10m_dominant?.[index] ?? null,
     });
   });
+  return byDate;
+}
+
+/**
+ * Real seismic activity near the mine from the USGS earthquake catalogue,
+ * keyed by ISO date. Value is the largest magnitude recorded within 100 km
+ * of the mine that day (0 when none). No API key required.
+ */
+export async function fetchSeismic(latitude, longitude, startDate, endDate) {
+  const url =
+    'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson' +
+    `&starttime=${startDate}&endtime=${endDate}` +
+    `&latitude=${latitude}&longitude=${longitude}&maxradiuskm=100` +
+    '&minmagnitude=2.0&orderby=time-asc';
+  let payload;
+  try {
+    payload = await getJson(url);
+  } catch {
+    return new Map();
+  }
+  const byDate = new Map();
+  for (const feature of payload.features || []) {
+    const props = feature.properties || {};
+    const mag = Number(props.mag);
+    if (!Number.isFinite(mag)) continue;
+    const date = new Date(props.time).toISOString().slice(0, 10);
+    const current = byDate.get(date) || 0;
+    if (mag > current) byDate.set(date, mag);
+  }
   return byDate;
 }
 
@@ -311,7 +341,7 @@ export function accumulateSurfaceChange(series) {
 /** Zones need at least this share of usable pixels before a pass is stored. */
 export const MIN_VALID_PCT = 10;
 
-export function buildObservations({ mine, passes, weather, air, season }) {
+export function buildObservations({ mine, passes, weather, air, seismic, season }) {
   const rows = [];
   const cumulative = new Map();
   const previous = new Map();
@@ -372,9 +402,9 @@ export function buildObservations({ mine, passes, weather, air, season }) {
         temperature: round(weatherDay.temperature ?? 24, 1),
         humidity: round(weatherDay.humidity ?? 55, 0),
         windKph: round(weatherDay.windKph ?? 12, 0),
-        windDeg: 270,
+        windDeg: round(weatherDay.windDeg ?? 270, 0),
         fos: round(fos, 2),
-        seismic: 0,
+        seismic: round((seismic?.get?.(date) ?? 0), 1),
         sceneId: pass.id,
         source: 'copernicus-stac',
       });
@@ -435,9 +465,10 @@ export async function ingestMine(mine, { days = 90, passesLimit = 30, onProgress
 
   const startDate = chosen[0].date;
   const endDate = chosen[chosen.length - 1].date;
-  const [weather, air] = await Promise.all([
+  const [weather, air, seismic] = await Promise.all([
     fetchWeather(mine.latitude, mine.longitude, startDate, endDate).catch(() => new Map()),
     fetchAirQuality(mine.latitude, mine.longitude, startDate, endDate).catch(() => new Map()),
+    fetchSeismic(mine.latitude, mine.longitude, startDate, endDate).catch(() => new Map()),
   ]);
 
   const rows = buildObservations({
@@ -445,6 +476,7 @@ export async function ingestMine(mine, { days = 90, passesLimit = 30, onProgress
     passes: chosen,
     weather,
     air,
+    seismic,
     season: (iso) => seasonalIndex(Math.floor((new Date(iso) - new Date(Date.UTC(new Date(iso).getUTCFullYear(), 0, 0))) / day)),
   });
 
