@@ -130,7 +130,7 @@ export default function Overview({
               signals={snapshot.signals}
               selected={primary.zoneCode}
               onZone={(code) => onOpenDetail('ground', code)}
-              height={360}
+              height={420}
             />
           </div>
 
@@ -175,6 +175,8 @@ export default function Overview({
         </button>
       )}
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:items-start">
+        <div className="min-w-0">
       {/* ---------- significant changes ---------- */}
       <Section
         title="Significant changes"
@@ -658,6 +660,54 @@ export default function Overview({
         </button>
       </Section>
 
+        </div>
+        <aside className="hidden lg:block sticky top-6 space-y-5">
+          <div className="widget-glass rounded-[24px] p-4">
+            <p className="text-[12px] text-[var(--faint)]">Site layout</p>
+            <OsmMap
+              latitude={mine.latitude}
+              longitude={mine.longitude}
+              extentKm={Math.max(0.35, Math.sqrt(mine.areaHa * 10000) / 2000)}
+              boundary={mine.boundary}
+              signals={snapshot.signals}
+              selected={primary.zoneCode}
+              height={240}
+            />
+            <button onClick={() => onOpenMap()} className="mt-3 w-full h-9 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[12.5px] font-semibold">
+              Open full map
+            </button>
+          </div>
+          <div className="widget-glass rounded-[24px] p-4">
+            <p className="text-[12px] text-[var(--faint)]">Weather</p>
+            <p className="text-[24px] font-semibold mt-1 tabular">{weather.temperature}°C</p>
+            <p className="text-[12px] text-[var(--muted)]">{weather.condition}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
+              <div><span className="text-[var(--faint)]">Wind</span><p className="font-semibold">{weather.windKph} km/h</p></div>
+              <div><span className="text-[var(--faint)]">Humidity</span><p className="font-semibold">{weather.humidity}%</p></div>
+              <div><span className="text-[var(--faint)]">PM10</span><p className="font-semibold">{weather.pm10} µg/m³</p></div>
+              <div><span className="text-[var(--faint)]">Dust</span><p className="font-semibold">{weather.dust}</p></div>
+            </div>
+          </div>
+          <div className="widget-glass rounded-[24px] p-4">
+            <p className="text-[12px] text-[var(--faint)]">Operations</p>
+            <p className="text-[18px] font-semibold mt-1">{snapshot.operations.fleetActive} of {snapshot.operations.fleetTotal} active</p>
+            <p className="text-[12px] text-[var(--muted)] mt-1">{snapshot.operations.haulRoad}</p>
+            <p className="text-[12px] text-[var(--muted)]">{snapshot.operations.plant} • {snapshot.operations.crusherLoad}% load</p>
+          </div>
+          <div className="widget-glass rounded-[24px] p-4">
+            <p className="text-[12px] text-[var(--faint)]">Coverage</p>
+            <p className="text-[22px] font-semibold mt-1 tabular">{coverage.percent}%</p>
+            <p className="text-[12px] text-[var(--muted)]">Sensors {coverage.sensorsOnline}% • next pass {nextPassLabel}</p>
+            <div className="h-[6px] bg-[#e2e7ea] rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-[var(--accent)] transition-all duration-700" style={{ width: `${coverage.percent}%` }} />
+            </div>
+          </div>
+          <button onClick={onOpenRecords} className="w-full widget-glass rounded-[24px] p-4 text-left">
+            <p className="text-[14px] font-semibold">Reports & documents</p>
+            <p className="text-[12px] text-[var(--muted)] mt-1">{snapshot.records.total} saved records</p>
+          </button>
+        </aside>
+      </div>
       <p className="mt-8 text-[12px] leading-relaxed text-white/60 border-t border-white/15 pt-4">
         Evidence is shown with its source and limits. An anomaly is not shown as a confirmed hazard.
         <br />

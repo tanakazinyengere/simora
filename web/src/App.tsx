@@ -345,7 +345,6 @@ export default function App() {
           <Calendar
             snapshot={snapshot}
             onBack={backToOverview}
-            onOpenDetail={openDetail}
           />
         )}
       </div>

@@ -6,12 +6,15 @@ import { api, formatDate } from '../lib/api';
 type Props = {
   snapshot: Snapshot;
   onBack: () => void;
-  onOpenDetail: (kind: string, zone?: string) => void;
 };
 
 type EventItem = { date: string; label: string; kind: string; zone?: string };
 
 export default function Calendar({ snapshot, onBack }: Props) {
+  const localDate = (iso: string) => {
+    const date = new Date(iso);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
   const [records, setRecords] = useState<{ id: string; title: string; created_at: string; kind: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [cursor, setCursor] = useState(() => {
@@ -31,13 +34,13 @@ export default function Calendar({ snapshot, onBack }: Props) {
   const events = useMemo<EventItem[]>(() => {
     const out: EventItem[] = [];
     snapshot.alerts.forEach((alert) => {
-      out.push({ date: alert.createdAt.slice(0, 10), label: alert.title, kind: alert.severity === 'review' ? 'review' : 'watch', zone: alert.zoneId ? alert.zoneId.split('_').pop() || undefined : undefined });
+      out.push({ date: localDate(alert.createdAt), label: alert.title, kind: alert.severity === 'review' ? 'review' : 'watch', zone: alert.zoneId ? alert.zoneId.split('_').pop() || undefined : undefined });
     });
     records.forEach((record) => {
-      out.push({ date: record.created_at.slice(0, 10), label: record.title, kind: 'record' });
+      out.push({ date: localDate(record.created_at), label: record.title, kind: 'record' });
     });
-    out.push({ date: snapshot.coverage.lastPass.slice(0, 10), label: 'Satellite pass', kind: 'pass' });
-    out.push({ date: snapshot.coverage.nextPass.slice(0, 10), label: 'Next pass', kind: 'pass' });
+    out.push({ date: localDate(snapshot.coverage.lastPass), label: 'Satellite pass', kind: 'pass' });
+    out.push({ date: localDate(snapshot.coverage.nextPass), label: 'Next pass', kind: 'pass' });
     return out;
   }, [snapshot, records]);
 
@@ -135,7 +138,7 @@ export default function Calendar({ snapshot, onBack }: Props) {
 
       <div className="mt-4 widget-glass rounded-[24px] p-4">
         <p className="text-[13px] font-semibold text-white">
-          {selectedDay ? formatDate(selectedDay + 'T00:00:00Z') : 'Select a day'}
+          {selectedDay ? formatDate(selectedDay + 'T00:00:00') : 'Select a day'}
         </p>
         {loading && <p className="text-[13px] text-[var(--muted)] mt-2">Loading records…</p>}
         {!loading && selectedEvents.length === 0 && (
