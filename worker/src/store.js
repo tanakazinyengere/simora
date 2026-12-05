@@ -17,6 +17,7 @@ const TABLES = [
   'observations',
   'alerts',
   'records',
+  'mine_setups',
   'conversations',
   'messages',
   'notification_preferences',
@@ -219,6 +220,26 @@ function createStore(client, tables) {
         weeklySummary ? 1 : 0,
         userId,
       ]);
+    },
+    async addMineSetup(setup) {
+      if (!tables.mine_setups) tables.mine_setups = [];
+      tables.mine_setups.push(setup);
+      await write(
+        `INSERT INTO mine_setups (id, organisation_id, user_id, name, location, latitude, longitude, documents, status, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?)`,
+        [
+          setup.id,
+          setup.organisation_id,
+          setup.user_id,
+          setup.name,
+          setup.location,
+          setup.latitude,
+          setup.longitude,
+          setup.documents,
+          setup.status,
+          setup.created_at,
+        ],
+      );
     },
     async addRecord(record) {
       tables.records.push(record);

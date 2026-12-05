@@ -5,9 +5,11 @@ import { api, type User } from '../lib/api';
 
 type Props = {
   onAuth: (user: User) => void;
+  onGetStarted: () => void;
 };
 
-export default function Landing({ onAuth }: Props) {
+export default function Landing({ onAuth, onGetStarted }: Props) {
+  const [showAuth, setShowAuth] = useState(false);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -117,14 +119,37 @@ export default function Landing({ onAuth }: Props) {
 
           <section className="w-full max-w-[420px] justify-self-center lg:justify-self-end">
             <div className="rounded-[28px] bg-[rgba(255,255,255,0.94)] backdrop-blur-xl border border-white/60 shadow-[0_30px_80px_rgba(5,18,26,0.35)] p-6 sm:p-7 slide-up">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
-                  {mode === 'login' ? 'Sign in' : 'Create your account'}
-                </h2>
-                <span className="text-[11px] text-[var(--muted)]">{mode === 'login' ? 'Workspace access' : 'New account'}</span>
+              {!showAuth ? (
+              <div className="space-y-4">
+                <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Get started</h2>
+                <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                  Create your account, choose a plan, and set up your mine for review.
+                </p>
+                <button
+                  type="button"
+                  onClick={onGetStarted}
+                  className="btn-sheen w-full h-12 rounded-2xl bg-[var(--ink)] text-white text-[14px] font-semibold"
+                >
+                  Get started
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAuth(true)}
+                  className="w-full h-11 rounded-2xl border border-[var(--line)] text-[13px] font-medium"
+                >
+                  Already have an account? Sign in
+                </button>
               </div>
+            ) : (
+              <>
+                <div className="flex items-baseline justify-between">
+                  <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
+                    {mode === 'login' ? 'Sign in' : 'Create your account'}
+                  </h2>
+                  <span className="text-[11px] text-[var(--muted)]">{mode === 'login' ? 'Workspace access' : 'New account'}</span>
+                </div>
 
-              <form className="mt-5 space-y-3" onSubmit={submit}>
+                <form className="mt-5 space-y-3" onSubmit={submit}>
                 {mode === 'register' && (
                   <label className="block">
                     <span className="text-[12px] font-medium text-[var(--muted)]">Full name</span>
@@ -193,9 +218,16 @@ export default function Landing({ onAuth }: Props) {
               >
                 {mode === 'login' ? 'New to SIMORA? Create an account' : 'Already have access? Sign in'}
               </button>
+              </>
+            )}
+            {showAuth && (
+              <button type="button" onClick={() => setShowAuth(false)} className="mt-2 text-[12px] text-[var(--muted)]">
+                Back
+              </button>
+            )}
             </div>
             <p className="mt-4 text-center text-[11px] text-white/45">
-              Sentinel data via Copernicus Data Space · Zimbabwe
+              Data sources: Copernicus Sentinel-1/2 · Open-Meteo · CAMS · Zimbabwe
             </p>
           </section>
         </main>

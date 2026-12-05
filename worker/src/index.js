@@ -272,6 +272,30 @@ app.post('/api/records', requireAuth(async (c) => {
   return c.json({ record }, 201);
 }));
 
+app.post('/api/mine-setup', requireAuth(async (c) => {
+  const store = c.get('store');
+  const user = c.get('user');
+  const body = await c.req.json().catch(() => ({}));
+  const { name, location, latitude, longitude, documents } = body;
+  if (!name || !location) return c.json({ error: 'missing_fields' }, 400);
+  const now = new Date().toISOString();
+  const setup = {
+    id: `ms_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    organisation_id: user.organisation_id,
+    user_id: user.id,
+    name,
+    location,
+    latitude: latitude == null ? null : Number(latitude),
+    longitude: longitude == null ? null : Number(longitude),
+    documents: documents ? String(documents) : null,
+    status: 'pending_review',
+    created_at: now,
+  };
+  await store.addMineSetup(setup);
+  await store.audit(user.organisation_id, user.id, 'mine_setup.submit', 'MineSetup', setup.id, name);
+  return c.json({ ok: true, id: setup.id, status: 'pending_review' }, 201);
+}));
+
 app.patch('/api/records/:id', requireAuth(async (c) => {
   const store = c.get('store');
   const user = c.get('user');

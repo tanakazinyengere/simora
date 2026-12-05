@@ -4,6 +4,8 @@ import { api, type MineListItem, type Snapshot, type User } from './lib/api';
 import Splash from './components/Splash';
 import AuthSuccess from './components/AuthSuccess';
 import Landing from './views/Landing';
+import Onboarding from './components/Onboarding';
+import MineSetup from './views/MineSetup';
 import Overview from './views/Overview';
 import Detail from './views/Detail';
 import MapView from './views/MapView';
@@ -23,6 +25,8 @@ const SPLASH_MS = 2300;
 export default function App() {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [onboarding, setOnboarding] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
   const [mines, setMines] = useState<MineListItem[]>([]);
   const [mineId, setMineId] = useState<string | null>(() => localStorage.getItem('simora.mine'));
   const [data, setData] = useState<{ mineId: string; snapshot: Snapshot } | null>(null);
@@ -53,6 +57,7 @@ export default function App() {
       .then(async (result) => {
         if (cancelled) return;
         setUser(result.user);
+        setNeedsSetup(!localStorage.getItem(`simora.setupDone.${result.user.id}`));
         const list = await api.mines();
         if (cancelled) return;
         setMines(list.mines);
@@ -97,6 +102,7 @@ export default function App() {
   }, [user, mineId, mines, data?.mineId, loadSnapshot]);
 
   const onAuth = async (nextUser: User) => {
+    setNeedsSetup(!localStorage.getItem(`simora.setupDone.${nextUser.id}`));
     setAuthFlash(true);
     const started = Date.now();
     setUser(nextUser);
@@ -119,6 +125,8 @@ export default function App() {
       /* the local session is dropped regardless */
     }
     setUser(null);
+    setOnboarding(false);
+    setNeedsSetup(false);
     setData(null);
     setMines([]);
     setSheets({ mine: false, search: false, account: false, ask: { open: false, context: '' } });
@@ -171,7 +179,9 @@ export default function App() {
   const mineIndex = Math.max(0, mines.findIndex((mine) => mine.id === mineId));
 
   if (!ready) return <Splash />;
-  if (!user) return <Landing onAuth={onAuth} />;
+  if (!user && onboarding) return <Onboarding onAuth={onAuth} onBack={() => setOnboarding(false)} />;
+  if (!user) return <Landing onAuth={onAuth} onGetStarted={() => setOnboarding(true)} />;
+  if (needsSetup) return <MineSetup onComplete={() => { if (user) localStorage.setItem(`simora.setupDone.${user.id}`, '1'); setNeedsSetup(false); }} />;
 
   /* Handover animation sits above the workspace for one beat after auth. */
   const authOverlay = authFlash ? <AuthSuccess /> : null;

@@ -235,6 +235,24 @@ app.post('/api/records', requireAuth, (req, res) => {
   res.status(201).json({ record: get('SELECT * FROM records WHERE id = ?', id) });
 });
 
+app.post('/api/mine-setup', requireAuth, (req, res) => {
+  const { name, location, latitude, longitude, documents } = req.body || {};
+  if (!name || !location) return res.status(400).json({ error: 'missing_fields' });
+  const id = `ms_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const created = nowIso();
+  run(
+    `INSERT INTO mine_setups (id, organisation_id, user_id, name, location, latitude, longitude, documents, status, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    id, req.user.organisation_id, req.user.id, name, location,
+    latitude == null ? null : Number(latitude),
+    longitude == null ? null : Number(longitude),
+    documents ? String(documents) : null,
+    'pending_review', created,
+  );
+  audit(req.user.organisation_id, req.user.id, 'mine_setup.submit', 'MineSetup', id, name);
+  res.status(201).json({ ok: true, id, status: 'pending_review' });
+});
+
 app.patch('/api/records/:id', requireAuth, (req, res) => {
   const record = req.user.is_god
     ? get('SELECT * FROM records WHERE id = ?', req.params.id)

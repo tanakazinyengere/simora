@@ -275,6 +275,8 @@ export const api = {
   records: () => request<{ records: RecordItem[] }>('/api/records'),
   createRecord: (payload: { mineId: string; kind: string; title: string; summary?: string; zoneCode?: string }) =>
     request<{ record: RecordItem }>('/api/records', { method: 'POST', body: JSON.stringify(payload) }),
+  mineSetup: (payload: { name: string; location: string; latitude?: number; longitude?: number; documents?: string }) =>
+    request<{ ok: true; id: string; status: string }>('/api/mine-setup', { method: 'POST', body: JSON.stringify(payload) }),
   updateRecord: (id: string, status: string) =>
     request<{ record: RecordItem }>(`/api/records/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   alerts: () => request<{ alerts: (Alert & { mineId: string; mineName: string; zoneCode: string | null })[] }>('/api/alerts'),

@@ -166,3 +166,18 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
   alerts_enabled INTEGER NOT NULL DEFAULT 1,
   weekly_summary INTEGER NOT NULL DEFAULT 1
 );
+
+-- Mine setup requests submitted during onboarding. Reviewed before any
+-- third-party mine data is exposed, to prevent data theft of random mines.
+CREATE TABLE IF NOT EXISTS mine_setups (
+  id TEXT PRIMARY KEY,
+  organisation_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  location TEXT NOT NULL,
+  latitude REAL,
+  longitude REAL,
+  documents TEXT,
+  status TEXT NOT NULL DEFAULT 'pending_review',
+  created_at TEXT NOT NULL
+);
