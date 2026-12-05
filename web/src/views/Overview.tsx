@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import type { MineListItem, Snapshot } from '../lib/api';
 import { countdown, formatDate, formatTime, relativeAge } from '../lib/api';
-import SiteMap from '../components/SiteMap';
+import OsmMap from '../components/OsmMap';
 import { Compass, DualChart, FosScale, RainfallBars, Ring, Sparkline, TrendChart, ZoneBars, compassPoint } from '../components/Charts';
 
 type Props = {
@@ -122,14 +122,15 @@ export default function Overview({
 
         <div className="min-w-0">
           <div className="mt-5 lg:mt-1 rounded-[26px] overflow-hidden shadow-soft border border-white/40 bg-white">
-            <SiteMap
-              signals={snapshot.signals}
+            <OsmMap
+              latitude={mine.latitude}
+              longitude={mine.longitude}
+              extentKm={Math.max(0.35, Math.sqrt(mine.areaHa * 10000) / 2000)}
               boundary={mine.boundary}
+              signals={snapshot.signals}
               selected={primary.zoneCode}
               onZone={(code) => onOpenDetail('ground', code)}
-              variant="preview"
-              windDeg={weather.windDeg}
-              showWind
+              height={260}
             />
           </div>
 
@@ -586,18 +587,20 @@ export default function Overview({
           <div className="p-4 flex items-center justify-between">
             <span>
               <span className="block text-[17px] font-semibold">Site layout</span>
-              <span className="block text-[13px] text-[var(--muted)] mt-0.5">Schematic layout, not a geographic map</span>
+              <span className="block text-[13px] text-[var(--muted)] mt-0.5">Geographic map preview</span>
             </span>
             <span className="text-[13px] font-medium text-[var(--accent)] flex items-center gap-1">
               Open map <ArrowUpRight size={15} />
             </span>
           </div>
-          <SiteMap
-            signals={snapshot.signals}
+          <OsmMap
+            latitude={mine.latitude}
+            longitude={mine.longitude}
+            extentKm={Math.max(0.35, Math.sqrt(mine.areaHa * 10000) / 2000)}
             boundary={mine.boundary}
+            signals={snapshot.signals}
             selected={primary.zoneCode}
-            variant="preview"
-            windDeg={weather.windDeg}
+            height={220}
           />
         </button>
       </Section>

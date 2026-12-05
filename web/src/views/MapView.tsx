@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Layers, List, Sparkles } from 'lucide-react';
 import type { Snapshot } from '../lib/api';
 import { formatDate, formatTime } from '../lib/api';
@@ -21,6 +21,16 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
   const [showList, setShowList] = useState(true);
   const [windowKey, setWindowKey] = useState<(typeof WINDOWS)[number]>('Now');
   const [selected, setSelected] = useState<string | null>(initialZone || snapshot.primary.zoneCode);
+  const [locationStatus, setLocationStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      () => setLocationStatus('granted'),
+      () => setLocationStatus('denied'),
+      { timeout: 5000 },
+    );
+  }, []);
 
   const zone = useMemo(
     () => snapshot.signals.find((s) => s.code === selected) || snapshot.signals[0],
@@ -82,6 +92,9 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
           <p className="text-[13px] text-white/75 mt-1">
             {layer} layer • {snapshot.mine.location} • {snapshot.mine.areaHa} ha
           </p>
+          {locationStatus === 'denied' && (
+            <p className="text-[11.5px] text-[#fcd9a0] mt-1">Location permission denied. Spatial context uses the mine's stored coordinates.</p>
+          )}
 
           <div className="mt-4 widget-glass rounded-[26px] overflow-hidden">
             <OsmMap

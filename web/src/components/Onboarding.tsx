@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Calendar, Check, Eye, EyeOff, LockKeyhole, Mail, Satellite, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, Satellite, ShieldCheck, Sparkles } from 'lucide-react';
 import Logo from './Logo';
 import { api, type User } from '../lib/api';
 

@@ -14,6 +14,29 @@ export default function MineSetup({ onComplete }: Props) {
   const [documents, setDocuments] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  const requestLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by this device.');
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude.toFixed(5));
+        setLongitude(pos.coords.longitude.toFixed(5));
+        setLocating(false);
+      },
+      (err) => {
+        setLocationError(err.message || 'Location permission denied.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -68,6 +91,13 @@ export default function MineSetup({ onComplete }: Props) {
                 <input required value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town, province" className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-3.5 text-[15px] outline-none focus:border-[var(--accent)]" />
               </div>
             </label>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] text-[var(--muted)]">Use device location (asks permission)</span>
+              <button type="button" onClick={requestLocation} disabled={locating} className="h-9 px-3 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[12px] font-semibold disabled:opacity-60">
+                {locating ? 'Locating…' : 'Use my location'}
+              </button>
+            </div>
+            {locationError && <p className="text-[11.5px] text-[var(--amber)]">{locationError}</p>}
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="text-[12px] font-medium text-[var(--muted)]">Latitude (optional)</span>

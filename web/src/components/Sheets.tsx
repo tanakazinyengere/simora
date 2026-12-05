@@ -87,7 +87,6 @@ export function MineSwitcher({
 
 export function AccountSheet({ user, onClose, onSignOut }: { user: User; onClose: () => void; onSignOut: () => void }) {
   const [prefs, setPrefs] = useState({ alertsEnabled: true, weeklySummary: true });
-  const [members, setMembers] = useState<{ id: string; name: string; email: string; role: string; jobTitle: string }[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,7 +95,6 @@ export function AccountSheet({ user, onClose, onSignOut }: { user: User; onClose
       .account()
       .then((result) => {
         setPrefs(result.preferences);
-        setMembers(result.members);
       })
       .catch(() => setError('Account details could not be loaded.'));
   }, []);
@@ -133,18 +131,24 @@ export function AccountSheet({ user, onClose, onSignOut }: { user: User; onClose
         </p>
 
         <div className="mt-4">
-          <p className="text-[11px] uppercase tracking-wide text-[var(--faint)]">Members</p>
-          <div className="mt-1 divide-y divide-[var(--line)]">
-            {members.map((member) => (
-              <div key={member.id} className="py-2.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[13.5px] font-medium">{member.name}</p>
-                  <p className="text-[11.5px] text-[var(--faint)] truncate">{member.email}</p>
-                </div>
-                <span className="text-[11px] text-[var(--muted)] capitalize shrink-0">{member.role.replace(/_/g, ' ')}</span>
-              </div>
+          <p className="text-[11px] uppercase tracking-wide text-[var(--faint)]">How to navigate</p>
+          <ul className="mt-2 space-y-2 text-[13px] text-[var(--ink)]">
+            {[
+              'Overview — headline, widgets, zones, recent observations.',
+              'Tap a widget or zone to open its detail evidence.',
+              'Map — spatial view, layers, zones and pins.',
+              'Search (dock) — mines, zones, observations, records.',
+              'Ask SIMORA — questions about the current mine.',
+              'Swipe the dock to change mines; tap to search.',
+              'Records — saved investigations, reports, documents.',
+              'Account — preferences and sign out.',
+            ].map((line) => (
+              <li key={line} className="flex items-start gap-2">
+                <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                {line}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         <div className="mt-4">
