@@ -146,6 +146,52 @@ select:focus-visible {
   animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.anim-rise {
+  animation: riseIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-slide-right {
+  animation: slideRight 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-scale {
+  animation: scaleIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-flip {
+  animation: flipIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flipIn {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-10deg) translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(600px) rotateY(0) translateX(0);
+  }
+}
+
 .rise-in {
   animation: riseIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
