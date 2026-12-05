@@ -259,6 +259,20 @@ select:focus-visible {
   animation: boot-breathe 10s ease-in-out infinite;
 }
 
+.boot__orbit {
+  position: absolute;
+  width: min(118vmin, 880px);
+  height: min(118vmin, 880px);
+  opacity: 0.9;
+  animation: orbit-spin 26s linear infinite;
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .boot__ring {
   fill: none;
   stroke: rgba(255, 255, 255, 0.16);
@@ -380,6 +394,12 @@ select:focus-visible {
   letter-spacing: -0.022em;
 }
 
+/* Must win over `.logo-mark { color: currentColor }`, so keep greater specificity. */
+.logo-mark.logo-mark--white {
+  color: #ffffff;
+  filter: drop-shadow(0 1px 16px rgba(159, 216, 200, 0.4));
+}
+
 .logo-mark__letter {
   display: inline-block;
   opacity: 0;
@@ -439,6 +459,12 @@ select:focus-visible {
   to {
     transform: scale(1);
   }
+}
+
+/* illustration polish */
+.map-sheen {
+  background: radial-gradient(60% 45% at 26% 18%, rgba(255, 255, 255, 0.55), transparent 70%);
+  mix-blend-mode: soft-light;
 }
 
 /* landing */

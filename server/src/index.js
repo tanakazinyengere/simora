@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { all, get, run, db, nowIso, audit } from './db.js';
 import { hashPassword, verifyPassword, sessionToken, parseCookies, cookieOptions } from './auth.js';
 import { buildSnapshot, buildDetail } from './intelligence.js';
-import { answer } from './assistant.js';
+import { generateAnswer } from './ai.js';
 import { seed } from './seed.js';
 import { setRepo, sqliteRepo } from './repo.js';
 
@@ -307,7 +307,7 @@ app.get('/api/search', requireAuth, (req, res) => {
   res.json({ results: results.slice(0, 20) });
 });
 
-app.post('/api/assistant', requireAuth, (req, res) => {
+app.post('/api/assistant', requireAuth, async (req, res) => {
   const { mineId, message, context = '' } = req.body || {};
   if (!mineId || !message) return res.status(400).json({ error: 'missing_fields' });
   const mine = req.user.is_god
@@ -317,7 +317,7 @@ app.post('/api/assistant', requireAuth, (req, res) => {
   const snapshot = buildSnapshot(mineId);
   if (!snapshot) return res.status(404).json({ error: 'no_intelligence' });
 
-  const reply = answer(snapshot, String(message), String(context));
+  const reply = await generateAnswer({ snapshot, question: String(message), context: String(context), env: process.env });
 
   let conversation = get(
     'SELECT * FROM conversations WHERE user_id = ? AND mine_id = ? ORDER BY created_at DESC LIMIT 1',

@@ -264,10 +264,9 @@ function seedRecords(w, mine) {
   );
 }
 
+// Only the platform owner is seeded. Everyone else registers their own account
+// and joins the demo organisation, which owns the demo mines.
 export const PEOPLE = [
-  { id: 'usr_moyo', email: 'j.moyo@simora.africa', name: 'J. Moyo', initials: 'JM', role: 'owner', title: 'Geotechnical Officer', god: 0 },
-  { id: 'usr_ncube', email: 'a.ncube@simora.africa', name: 'A. Ncube', initials: 'AN', role: 'ehs_officer', title: 'EHS Officer', god: 0 },
-  { id: 'usr_dube', email: 't.dube@simora.africa', name: 'T. Dube', initials: 'TD', role: 'operations_manager', title: 'Operations Manager', god: 0 },
   { id: 'usr_god', email: GOD_EMAIL, name: 'Tanaka Zinyengere', initials: 'TZ', role: 'owner', title: 'Platform Owner', god: 1 },
 ];
 
@@ -340,6 +339,6 @@ export async function seed({ force = false } = {}) {
 
 if (process.argv[1] && process.argv[1].endsWith('seed.js')) {
   await seed({ force: process.argv.includes('--force') });
-  console.log('[seed] demo login: j.moyo@simora.africa / simora2026');
+  console.log('[seed] demo mines are open to every registered account');
   console.log(`[seed] platform owner: ${GOD_EMAIL}`);
 }

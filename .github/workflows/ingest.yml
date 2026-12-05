@@ -1,0 +1,31 @@
+name: Refresh satellite intelligence
+
+# Pulls the newest Copernicus Sentinel-2 passes over Mutorashanga and publishes
+# them to the hosted Turso database. The deployed Worker reads from Turso, so a
+# push here is what keeps the intelligence layer live.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Seed the workspace and ingest live Sentinel-2 passes
+        run: npm run bootstrap
+
+      - name: Publish to Turso
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: node server/src/push.js

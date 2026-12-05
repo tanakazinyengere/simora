@@ -85,6 +85,11 @@ export default function SiteMap({
           <stop offset="0%" stopColor="#f6f3ec" />
           <stop offset="100%" stopColor="#eae6dc" />
         </linearGradient>
+        <radialGradient id={`light-${uid}`} cx="26%" cy="14%" r="82%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.52" />
+          <stop offset="60%" stopColor="#ffffff" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id={`veg-${uid}`} x1="0" x2="1" y1="0" y2="1">
           <stop offset="0%" stopColor="#c3d9bd" stopOpacity=".85" />
           <stop offset="100%" stopColor="#a9c7a4" stopOpacity=".6" />
@@ -102,6 +107,7 @@ export default function SiteMap({
 
       {/* terrain base */}
       <rect width={W} height={H} fill={`url(#sky-${uid})`} />
+      <rect width={W} height={H} fill={`url(#light-${uid})`} />
 
       {/* graticule */}
       <g stroke="#9fb0a6" strokeWidth="0.6" opacity="0.33">
@@ -183,6 +189,15 @@ export default function SiteMap({
           />
         </g>
       ))}
+      <ellipse
+        cx={pitCx - pitRx * 0.3}
+        cy={pitCy - pitRy * 0.32}
+        rx={pitRx * 0.52}
+        ry={pitRy * 0.38}
+        fill="#ffffff"
+        opacity="0.13"
+        filter={`url(#soft-${uid})`}
+      />
       <ellipse cx={pitCx} cy={pitCy} rx={pitRx * 0.16} ry={pitRy * 0.13} fill="#8f7040" opacity="0.5" />
 
       {/* sump water */}

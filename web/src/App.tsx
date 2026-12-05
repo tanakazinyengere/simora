@@ -199,7 +199,7 @@ export default function App() {
         <div className="absolute inset-0 grain opacity-40" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[820px] px-5 sm:px-8 pt-4 pb-[max(7.5rem,env(safe-area-inset-bottom))]">
+      <div className="relative z-10 mx-auto max-w-[820px] lg:max-w-[1180px] px-5 sm:px-8 pt-4 pb-[max(7.5rem,env(safe-area-inset-bottom))] lg:pb-16">
         {view.name === 'overview' && (
           <header className="w-full max-w-full overflow-hidden">
             <div className="flex items-center justify-between gap-2 min-w-0" style={{ minHeight: 68 }}>
@@ -333,8 +333,7 @@ export default function App() {
               },
             }))
           }
-          className="fixed right-5 z-50 w-[56px] h-[56px] rounded-full bg-white text-[var(--ink)] grid place-items-center shadow-soft border border-white/40"
-          style={{ bottom: 'calc(6.25rem + env(safe-area-inset-bottom))' }}
+          className="fixed right-5 lg:right-8 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] lg:bottom-8 z-50 w-[56px] h-[56px] rounded-full bg-white text-[var(--ink)] grid place-items-center shadow-soft border border-white/40"
           aria-label="Ask SIMORA"
         >
           <Sparkles size={22} />
@@ -363,7 +362,7 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed left-1/2 -translate-x-1/2 bottom-[max(6.5rem,env(safe-area-inset-bottom))] z-[80] bg-[var(--ink)] text-white text-[13px] px-4 py-3 rounded-full shadow-lg max-w-[calc(100vw-2rem)] text-center">
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-[max(6.5rem,env(safe-area-inset-bottom))] lg:bottom-6 z-[80] bg-[var(--ink)] text-white text-[13px] px-4 py-3 rounded-full shadow-lg max-w-[calc(100vw-2rem)] text-center">
           {toast}
         </div>
       )}

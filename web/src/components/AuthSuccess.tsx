@@ -17,7 +17,7 @@ export default function AuthSuccess() {
             <circle className="auth-flash__ring-track" cx="100" cy="100" r="74" />
             <circle className="auth-flash__ring-draw" cx="100" cy="100" r="74" />
           </svg>
-          <Logo size={58} delay={0.08} className="text-white auth-flash__logo" />
+          <Logo size={58} delay={0.08} variant="white" className="auth-flash__logo" />
         </div>
         <p className="auth-flash__line">Intelligence ready</p>
         <p className="auth-flash__sub">Reading the latest pass</p>

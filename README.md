@@ -38,13 +38,9 @@ npm start               # http://127.0.0.1:4000
 
 ### Demo access
 
-| User | Role | Password |
-| --- | --- | --- |
-| `j.moyo@simora.africa` | Geotechnical Officer | `simora2026` |
-| `a.ncube@simora.africa` | EHS Officer | `simora2026` |
-| `t.dube@simora.africa` | Operations Manager | `simora2026` |
-
-New registrations join the demo organisation as an analyst.
+Create an account from the sign-in screen. Every registration joins the demo
+organisation, so the three demonstration mines (Filabusi, Gwanda and the live
+Mutorashanga pass) are available immediately. There is no shared demo login.
 
 ## What is wired
 
@@ -201,11 +197,9 @@ and publishes them to Turso. It needs the repository secret `TURSO_AUTH_TOKEN`.
 | Account | Password | Access |
 | --- | --- | --- |
 | `tanakazinyengere2@gmail.com` | `QW12qw!@AS21` | Platform owner (`is_god`): every mine, every organisation |
-| `j.moyo@simora.africa` | `simora2026` | Demo workspace |
-| `a.ncube@simora.africa` / `t.dube@simora.africa` | `simora2026` | Demo workspace |
 
 Every newly registered account joins the demo organisation, so it sees the same
-live Mutorashanga intelligence immediately.
+live Mutorashanga intelligence immediately. No shared demo credentials exist.
 
-Passwords use PBKDF2-SHA256 (150,000 iterations) through WebCrypto, so the same
+Passwords use PBKDF2-SHA256 (100,000 iterations) through WebCrypto, so the same
 hash format works in Node and in the Worker.

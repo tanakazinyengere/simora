@@ -80,7 +80,7 @@ export default function Detail({
   };
 
   return (
-    <main className="fade-in">
+    <main className="fade-in lg:max-w-[1060px] lg:mx-auto">
       <div className="pt-2 flex items-center justify-between gap-3">
         <button onClick={onBack} className="flex items-center gap-1.5 text-[15px] font-medium py-2 text-white">
           <ArrowLeft size={18} /> Back

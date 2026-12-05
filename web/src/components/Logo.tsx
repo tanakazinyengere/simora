@@ -4,6 +4,8 @@ type LogoProps = {
   /** Staggered intro. Disable for static in-app use. */
   animate?: boolean;
   delay?: number;
+  /** Solid white lockup for dark grounds and the opening sequence. */
+  variant?: 'brand' | 'white';
 };
 
 const LETTERS = ['s', 'i', 'm', 'o', 'r', 'a'];
@@ -13,10 +15,10 @@ const LETTERS = ['s', 'i', 'm', 'o', 'r', 'a'];
  * over the i — two signal bars and the observation point. Rendered as type +
  * vector so it stays crisp at any size and can animate on open.
  */
-export default function Logo({ size = 64, className = '', animate = true, delay = 0 }: LogoProps) {
+export default function Logo({ size = 64, className = '', animate = true, delay = 0, variant = 'brand' }: LogoProps) {
   return (
     <span
-      className={`logo-mark select-none ${className}`}
+      className={`logo-mark select-none ${variant === 'white' ? 'logo-mark--white' : ''} ${className}`}
       style={{ fontSize: size }}
       role="img"
       aria-label="SIMORA"

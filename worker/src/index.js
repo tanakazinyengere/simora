@@ -6,7 +6,7 @@
  */
 import { Hono } from 'hono';
 import { setCookie, getCookie, deleteCookie } from 'hono/cookie';
-import { answer } from '../../server/src/assistant.js';
+import { generateAnswer } from '../../server/src/ai.js';
 import { hashPassword, verifyPassword, sessionToken } from '../../server/src/auth.js';
 import { getStore, invalidate } from './store.js';
 
@@ -365,7 +365,7 @@ app.post('/api/assistant', requireAuth(async (c) => {
   const snapshot = await readSnapshot(store, mineId);
   if (!snapshot) return c.json({ error: 'no_intelligence' }, 404);
 
-  const reply = answer(snapshot, String(message), String(context));
+  const reply = await generateAnswer({ snapshot, question: String(message), context: String(context), env: c.env });
   let conversation = store.conversation(user.id, mineId);
   const now = new Date().toISOString();
   if (!conversation) {

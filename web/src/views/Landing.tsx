@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
+import { LockKeyhole, Mail } from 'lucide-react';
 import Logo from '../components/Logo';
 import { api, type User } from '../lib/api';
 
@@ -10,8 +10,8 @@ type Props = {
 export default function Landing({ onAuth }: Props) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('j.moyo@simora.africa');
-  const [password, setPassword] = useState('simora2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,22 +39,6 @@ export default function Landing({ onAuth }: Props) {
                 ? 'The workspace database is not configured for this deployment yet.'
                 : 'Could not reach the intelligence service. Check your connection and retry.',
       );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const demo = async () => {
-    setMode('login');
-    setEmail('j.moyo@simora.africa');
-    setPassword('simora2026');
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await api.login('j.moyo@simora.africa', 'simora2026');
-      onAuth(result.user);
-    } catch {
-      setError('Could not reach the intelligence service. Is the API running?');
     } finally {
       setBusy(false);
     }
@@ -137,7 +121,7 @@ export default function Landing({ onAuth }: Props) {
                 <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
                   {mode === 'login' ? 'Sign in' : 'Create your account'}
                 </h2>
-                <span className="text-[11px] text-[var(--muted)]">{mode === 'login' ? 'Workspace access' : 'Demo workspace'}</span>
+                <span className="text-[11px] text-[var(--muted)]">{mode === 'login' ? 'Workspace access' : 'New account'}</span>
               </div>
 
               <form className="mt-5 space-y-3" onSubmit={submit}>
@@ -195,26 +179,8 @@ export default function Landing({ onAuth }: Props) {
                 </button>
               </form>
 
-              <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-[11px] text-[var(--faint)]">
-                <span className="h-px bg-[var(--line)]" />
-                or
-                <span className="h-px bg-[var(--line)]" />
-              </div>
-
-              <button
-                type="button"
-                onClick={demo}
-                disabled={busy}
-                className="btn-sheen mt-3 w-full h-12 rounded-2xl border border-[var(--line)] bg-white text-[13.5px] font-medium flex items-center justify-center gap-2 hover:bg-[var(--surface-2)] disabled:opacity-60"
-              >
-                <ShieldCheck size={16} className="text-[var(--accent)]" />
-                Open the demo mine
-                <ArrowUpRight size={14} className="text-[var(--faint)]" />
-              </button>
-
               <p className="mt-4 text-[11.5px] leading-relaxed text-[var(--muted)]">
-                Demo workspace · <span className="text-[var(--ink)]">j.moyo@simora.africa</span> · password{' '}
-                <span className="text-[var(--ink)]">simora2026</span>
+                Every account opens the same demonstration mines — Filabusi, Gwanda and the live Mutorashanga pass.
               </p>
 
               <button

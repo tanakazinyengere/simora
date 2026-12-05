@@ -108,34 +108,40 @@ export default function Overview({
       </div>
 
       {/* ---------- opening intelligence ---------- */}
-      <section className="mt-5 sm:mt-7">
-        <p className="text-[13px] font-medium text-white/75">{snapshot.headline.kicker}</p>
-        <h1 className="text-[clamp(2.35rem,9vw,4.2rem)] leading-[1.02] font-semibold tracking-[-0.04em] mt-2 text-white drop-shadow-sm">
-          {snapshot.headline.title}
-        </h1>
-        <p className="text-[18px] sm:text-[21px] font-medium mt-3 text-white">{snapshot.headline.subject}</p>
-        <p className="text-[15px] sm:text-[17px] leading-relaxed text-white/80 mt-2 max-w-[620px]">{snapshot.headline.detail}</p>
-
-        <div className="mt-5 rounded-[26px] overflow-hidden shadow-soft border border-white/40 bg-white">
-          <SiteMap
-            signals={snapshot.signals}
-            boundary={mine.boundary}
-            selected={primary.zoneCode}
-            onZone={(code) => onOpenDetail('ground', code)}
-            variant="preview"
-            windDeg={weather.windDeg}
-            showWind
-          />
+      <section className="mt-5 sm:mt-7 lg:grid lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:items-start">
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-white/75">{snapshot.headline.kicker}</p>
+          <h1 className="text-[clamp(2.35rem,9vw,4.2rem)] lg:text-[clamp(2.5rem,4vw,3.7rem)] leading-[1.02] font-semibold tracking-[-0.04em] mt-2 text-white drop-shadow-sm">
+            {snapshot.headline.title}
+          </h1>
+          <p className="text-[18px] sm:text-[21px] font-medium mt-3 text-white">{snapshot.headline.subject}</p>
+          <p className="text-[15px] sm:text-[17px] leading-relaxed text-white/80 mt-2 max-w-[620px]">
+            {snapshot.headline.detail}
+          </p>
         </div>
 
-        <div className="mt-3 flex items-start justify-between gap-3">
-          <p className="text-[12px] text-white/70 leading-relaxed">{status.evidence}</p>
-          <button
-            onClick={() => onOpenDetail('ground')}
-            className="shrink-0 text-[12px] font-medium text-white bg-white/15 backdrop-blur rounded-full px-2.5 py-1 flex items-center gap-0.5"
-          >
-            Evidence <ChevronRight size={14} />
-          </button>
+        <div className="min-w-0">
+          <div className="mt-5 lg:mt-1 rounded-[26px] overflow-hidden shadow-soft border border-white/40 bg-white">
+            <SiteMap
+              signals={snapshot.signals}
+              boundary={mine.boundary}
+              selected={primary.zoneCode}
+              onZone={(code) => onOpenDetail('ground', code)}
+              variant="preview"
+              windDeg={weather.windDeg}
+              showWind
+            />
+          </div>
+
+          <div className="mt-3 flex items-start justify-between gap-3">
+            <p className="text-[12px] text-white/70 leading-relaxed">{status.evidence}</p>
+            <button
+              onClick={() => onOpenDetail('ground')}
+              className="shrink-0 text-[12px] font-medium text-white bg-white/15 backdrop-blur rounded-full px-2.5 py-1 flex items-center gap-0.5"
+            >
+              Evidence <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
       </section>
 
@@ -220,10 +226,10 @@ export default function Overview({
       >
         <div
           id="rail-forecast"
-          className="rail flex gap-3 overflow-x-auto no-scrollbar -mx-5 sm:-mx-8 px-5 sm:px-8 pt-3 pb-1"
+          className="rail flex gap-3 overflow-x-auto no-scrollbar -mx-5 sm:-mx-8 px-5 sm:px-8 pt-3 pb-1 lg:grid lg:grid-cols-5 lg:gap-3 lg:overflow-visible lg:mx-0 lg:px-0"
         >
           {[...forecast.windows, forecast.week].map((window) => (
-            <div key={window.key} className="shrink-0 w-[158px] text-left widget-glass rounded-[22px] p-4">
+            <div key={window.key} className="shrink-0 w-[158px] text-left widget-glass rounded-[22px] p-4 lg:w-auto">
               <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">{window.label}</span>
               <span className="block text-[24px] font-semibold mt-2 leading-none tabular">{window.ground.toFixed(1)} mm</span>
               <span className="block text-[12px] text-[var(--muted)] mt-1">Ground</span>
@@ -241,7 +247,7 @@ export default function Overview({
 
       {/* ---------- widgets ---------- */}
       <Section title="Widgets" sub="Tap any widget for evidence">
-        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-4">
           <button
             onClick={() => onOpenDetail('ground')}
             className="col-span-2 sm:col-span-4 text-left widget-glass rounded-[26px] p-5"
@@ -447,14 +453,14 @@ export default function Overview({
           </div>
         }
       >
-        <div id="rail-zones" className="rail flex gap-3 overflow-x-auto no-scrollbar -mx-5 sm:-mx-8 px-5 sm:px-8 pt-3 pb-1">
+        <div id="rail-zones" className="rail flex gap-3 overflow-x-auto no-scrollbar -mx-5 sm:-mx-8 px-5 sm:px-8 pt-3 pb-1 lg:grid lg:grid-cols-4 lg:gap-3 lg:overflow-visible lg:mx-0 lg:px-0">
           {zones.map((zone) => {
             const ztone = levelTone(zone.level);
             return (
               <button
                 key={zone.code}
                 onClick={() => onOpenDetail('ground', zone.code)}
-                className="shrink-0 w-[210px] text-left widget-glass rounded-[22px] p-4"
+                className="shrink-0 w-[210px] text-left widget-glass rounded-[22px] p-4 lg:w-auto"
               >
                 <span className="text-[12px] font-semibold uppercase tracking-wide" style={{ color: ztone.fg }}>
                   {zone.zoneLabel || zone.label}
@@ -474,6 +480,7 @@ export default function Overview({
         </div>
       </Section>
 
+      <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
       {/* ---------- environment + operations ---------- */}
       <Section
         title="Weather & Environment"
@@ -525,6 +532,7 @@ export default function Overview({
           ))}
         </div>
       </Section>
+      </div>
 
       {/* ---------- observations ---------- */}
       <Section
@@ -541,12 +549,12 @@ export default function Overview({
           </div>
         }
       >
-        <div id="rail-obs" className="rail flex gap-3 overflow-x-auto no-scrollbar -mx-5 sm:-mx-8 px-5 sm:px-8 pt-3 pb-1">
+        <div id="rail-obs" className="rail flex gap-3 overflow-x-auto no-scrollbar -mx-5 sm:-mx-8 px-5 sm:px-8 pt-3 pb-1 lg:grid lg:grid-cols-3 lg:gap-3 lg:overflow-visible lg:mx-0 lg:px-0">
           {snapshot.alerts.map((alert) => (
             <button
               key={alert.id}
               onClick={() => onOpenDetail(alert.category === 'ground' ? 'ground' : alert.category, alert.zoneId ? alert.zoneId.split('_').pop() : undefined)}
-              className="shrink-0 w-[250px] text-left widget-glass rounded-[22px] p-4"
+              className="shrink-0 w-[250px] text-left widget-glass rounded-[22px] p-4 lg:w-auto"
             >
               <span
                 className="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full"
@@ -562,7 +570,7 @@ export default function Overview({
               <span className="block text-[12px] text-[var(--muted)] mt-1">{relativeAge(alert.createdAt)}</span>
             </button>
           ))}
-          <button onClick={onOpenRecords} className="shrink-0 w-[160px] widget-glass rounded-[22px] p-4 text-left">
+          <button onClick={onOpenRecords} className="shrink-0 w-[160px] widget-glass rounded-[22px] p-4 text-left lg:w-auto">
             <span className="block text-[15px] font-semibold">View Records</span>
             <span className="block text-[12px] text-[var(--muted)] mt-1">{snapshot.records.total} saved</span>
             <span className="block text-[13px] font-medium text-[var(--accent)] mt-3">Open →</span>
@@ -570,6 +578,7 @@ export default function Overview({
         </div>
       </Section>
 
+      <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
       {/* ---------- spatial ---------- */}
       <Section
         title="Spatial Intelligence Preview"
@@ -622,6 +631,7 @@ export default function Overview({
           </p>
         </div>
       </Section>
+      </div>
 
       {/* ---------- records ---------- */}
       <Section
@@ -657,7 +667,7 @@ export default function Overview({
       </p>
 
       {/* ---------- dock ---------- */}
-      <div className="fixed inset-x-0 bottom-0 z-40 pointer-events-none">
+      <div className="fixed inset-x-0 bottom-0 z-40 pointer-events-none lg:hidden">
         <div className="mx-auto max-w-[860px] px-4 sm:px-8 pb-[max(0.85rem,env(safe-area-inset-bottom))]">
           <div className="pointer-events-auto flex items-center gap-2 bg-[rgba(18,34,46,.86)] backdrop-blur-xl border border-white/15 shadow-soft rounded-full p-2">
             <button

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Layers, List, Sparkles } from 'lucide-react';
 import type { Snapshot } from '../lib/api';
 import { formatDate, formatTime } from '../lib/api';
-import SiteMap from '../components/SiteMap';
+import OsmMap from '../components/OsmMap';
 
 type Props = {
   snapshot: Snapshot;
@@ -32,7 +32,7 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
   );
 
   return (
-    <main className="fade-in">
+    <main className="fade-in lg:max-w-[1120px] lg:mx-auto">
       <div className="pt-2 flex items-center justify-between gap-3">
         <button onClick={onBack} className="h-10 px-4 rounded-full bg-white/10 border border-white/20 text-white text-[14px] font-medium flex items-center gap-1.5 backdrop-blur">
           <ArrowLeft size={16} /> Done
@@ -82,15 +82,15 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
       </p>
 
       <div className="mt-4 widget-glass rounded-[26px] overflow-hidden">
-        <SiteMap
-          signals={snapshot.signals}
+        <OsmMap
+          latitude={snapshot.mine.latitude}
+          longitude={snapshot.mine.longitude}
+          extentKm={Math.max(0.35, Math.sqrt(snapshot.mine.areaHa * 10000) / 2000)}
           boundary={snapshot.mine.boundary}
-          variant="map"
-          layer={layer}
+          signals={snapshot.signals}
           selected={selected}
           onZone={(code) => setSelected(code)}
-          windDeg={snapshot.weather.windDeg}
-          showWind
+          height={520}
         />
         {zone && (
           <div className="p-4 flex items-center justify-between border-t border-[var(--line)] gap-3">
@@ -168,7 +168,7 @@ export default function MapView({ snapshot, initialZone, onBack, onOpenDetail, o
         <Sparkles size={16} /> Ask SIMORA about this area
       </button>
       <p className="text-[12px] text-white/70 text-center mt-4">
-        Pins show only listed observations. No location is estimated. Schematic layout, not a geographic map.
+        Pins show only listed observations. Zones are projected from the licensed footprint. Base map © OpenStreetMap contributors.
       </p>
     </main>
   );
