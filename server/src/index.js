@@ -358,11 +358,6 @@ app.post('/api/assistant', requireAuth, async (req, res) => {
 
 app.get('/api/account', requireAuth, (req, res) => {
   const prefs = get('SELECT * FROM notification_preferences WHERE user_id = ?', req.user.id);
-  const members = all(
-    `SELECT u.id, u.full_name, u.email, u.role, u.initials, u.job_title FROM users u
-     WHERE u.organisation_id = ? ORDER BY u.created_at`,
-    req.user.organisation_id,
-  );
   const auditTrail = all(
     'SELECT * FROM audit_logs WHERE organisation_id = ? ORDER BY created_at DESC LIMIT 12',
     req.user.organisation_id,
@@ -373,7 +368,6 @@ app.get('/api/account', requireAuth, (req, res) => {
       alertsEnabled: Boolean(prefs?.alerts_enabled ?? 1),
       weeklySummary: Boolean(prefs?.weekly_summary ?? 1),
     },
-    members: members.map((m) => ({ id: m.id, name: m.full_name, email: m.email, role: m.role, initials: m.initials, jobTitle: m.job_title })),
     audit: auditTrail,
   });
 });

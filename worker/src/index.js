@@ -431,14 +431,6 @@ app.get('/api/account', requireAuth(async (c) => {
       alertsEnabled: Boolean(prefs?.alerts_enabled ?? 1),
       weeklySummary: Boolean(prefs?.weekly_summary ?? 1),
     },
-    members: store.members(user.organisation_id).map((member) => ({
-      id: member.id,
-      name: member.full_name,
-      email: member.email,
-      role: member.role,
-      initials: member.initials,
-      jobTitle: member.job_title,
-    })),
     audit: store.auditTrail(user.organisation_id),
   });
 }));

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Sparkles } from 'lucide-react';
 import { api, formatDate, formatTime, type Detail as DetailType, type Snapshot } from '../lib/api';
 import { RainfallBars, Ring, TrendChart, DualChart } from '../components/Charts';
-import SiteMap from '../components/SiteMap';
+import OsmMap from '../components/OsmMap';
 
 const COLORS: Record<string, string> = {
   ground: '#0f766e',
@@ -255,12 +255,14 @@ export default function Detail({
                     Schematic of the monitored zone. The highlighted area is where the change was detected.
                   </p>
                 </div>
-                <SiteMap
-                  signals={snapshot.signals}
+                <OsmMap
+                  latitude={snapshot.mine.latitude}
+                  longitude={snapshot.mine.longitude}
+                  extentKm={Math.max(0.35, Math.sqrt(snapshot.mine.areaHa * 10000) / 2000)}
                   boundary={snapshot.mine.boundary}
+                  signals={snapshot.signals}
                   selected={detail.zone.code}
-                  variant="detail"
-                  windDeg={snapshot.weather.windDeg}
+                  height={260}
                 />
                 <div className="p-4 pt-2">
                   <button
