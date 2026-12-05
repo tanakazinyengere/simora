@@ -86,6 +86,7 @@ export function MineSwitcher({
 }
 
 export function AccountSheet({ user, onClose, onSignOut }: { user: User; onClose: () => void; onSignOut: () => void }) {
+  const [view, setView] = useState<'main' | 'settings' | 'navigate'>('main');
   const [prefs, setPrefs] = useState({ alertsEnabled: true, weeklySummary: true });
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,31 +131,58 @@ export function AccountSheet({ user, onClose, onSignOut }: { user: User; onClose
           Organisation • {user.organisation.name} · {user.organisation.plan}
         </p>
 
-        <div className="mt-4">
-          <p className="text-[11px] uppercase tracking-wide text-[var(--faint)]">How to navigate</p>
-          <ul className="mt-2 space-y-2 text-[13px] text-[var(--ink)]">
-            {[
-              'Overview — headline, widgets, zones, recent observations.',
-              'Tap a widget or zone to open its detail evidence.',
-              'Map — spatial view, layers, zones and pins.',
-              'Search (dock) — mines, zones, observations, records.',
-              'Ask SIMORA — questions about the current mine.',
-              'Swipe the dock to change mines; tap to search.',
-              'Records — saved investigations, reports, documents.',
-              'Account — preferences and sign out.',
-            ].map((line) => (
-              <li key={line} className="flex items-start gap-2">
-                <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {view === 'main' && (
+          <div className="mt-5 space-y-3">
+            <button
+              onClick={() => setView('settings')}
+              className="w-full h-12 rounded-full bg-[var(--ink)] text-white text-[14px] font-medium flex items-center justify-center gap-2"
+            >
+              Settings
+            </button>
+            <button
+              onClick={() => setView('navigate')}
+              className="w-full h-12 rounded-full bg-white border border-[var(--line)] text-[14px] font-medium flex items-center justify-center gap-2"
+            >
+              How to navigate
+            </button>
+          </div>
+        )}
 
-        <div className="mt-4">
-          <Toggle label="Alert notifications" on={prefs.alertsEnabled} onChange={() => toggle('alertsEnabled')} />
-          <Toggle label="Weekly summary" on={prefs.weeklySummary} onChange={() => toggle('weeklySummary')} />
-        </div>
+        {view === 'settings' && (
+          <div className="mt-4">
+            <button onClick={() => setView('main')} className="text-[13px] text-[var(--accent)] font-medium mb-3">
+              ← Back
+            </button>
+            <Toggle label="Alert notifications" on={prefs.alertsEnabled} onChange={() => toggle('alertsEnabled')} />
+            <Toggle label="Weekly summary" on={prefs.weeklySummary} onChange={() => toggle('weeklySummary')} />
+          </div>
+        )}
+
+        {view === 'navigate' && (
+          <div className="mt-4">
+            <button onClick={() => setView('main')} className="text-[13px] text-[var(--accent)] font-medium mb-3">
+              ← Back
+            </button>
+            <p className="text-[11px] uppercase tracking-wide text-[var(--faint)]">How to navigate</p>
+            <ul className="mt-2 space-y-2 text-[13px] text-[var(--ink)]">
+              {[
+                'Overview — headline, widgets, zones, recent observations.',
+                'Tap a widget or zone to open its detail evidence.',
+                'Map — spatial view, layers, zones and pins.',
+                'Search (dock) — mines, zones, observations, records.',
+                'Ask SIMORA — questions about the current mine.',
+                'Swipe the dock to change mines; tap to search.',
+                'Records — saved investigations, reports, documents.',
+                'Account — preferences and sign out.',
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {error && <p className="mt-3 text-[12px] text-[var(--amber)]">{error}</p>}
 

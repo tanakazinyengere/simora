@@ -298,7 +298,7 @@ export const api = {
 };
 
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' }) {
-  return new Date(iso).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
+  return new Date(iso).toLocaleDateString('en-GB', { ...opts });
 }
 
 export function formatTime(iso: string) {

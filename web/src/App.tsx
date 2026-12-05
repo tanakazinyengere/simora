@@ -224,7 +224,7 @@ export default function App() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => setSheets((s) => ({ ...s, search: true }))}
-                  className="w-10 h-10 rounded-full bg-white/15 text-white grid place-items-center"
+                  className="w-10 h-10 rounded-full text-white grid place-items-center"
                   aria-label="Search"
                 >
                   <Search size={18} />
@@ -262,10 +262,10 @@ export default function App() {
 
         {!snapshot && !loadError && (
           <div className="mt-6 space-y-4" aria-busy="true">
-            <div className="h-3 w-32 rounded-full bg-white/20 animate-pulse" />
-            <div className="h-14 w-3/4 rounded-2xl bg-white/20 animate-pulse" />
-            <div className="h-4 w-1/2 rounded-full bg-white/15 animate-pulse" />
-            <div className="h-56 rounded-[26px] bg-white/20 animate-pulse" />
+            <div className="h-3 w-32 rounded-full skeleton" />
+            <div className="h-14 w-3/4 rounded-2xl skeleton" />
+            <div className="h-4 w-1/2 rounded-full skeleton" />
+            <div className="h-56 rounded-[26px] skeleton" />
             <p className="text-[12px] text-white/60">Reading the latest pass and rebuilding the baseline…</p>
           </div>
         )}

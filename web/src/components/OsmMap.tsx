@@ -196,13 +196,6 @@ export default function OsmMap({
         </button>
       </div>
 
-      <p className="absolute bottom-1.5 right-2 text-[10px] text-[#33414c] bg-white/85 rounded px-1.5 py-0.5">
-        Base map ©{' '}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
-          OpenStreetMap
-        </a>{' '}
-        contributors
-      </p>
     </div>
   );
 }

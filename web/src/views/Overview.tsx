@@ -85,7 +85,7 @@ export default function Overview({
     const end = new Date(status.asOf);
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(end.getTime() - (6 - i) * 86_400_000);
-      return String(d.getUTCDate()).padStart(2, '0');
+      return String(d.getDate()).padStart(2, '0');
     });
   }, [status.asOf]);
 
@@ -130,7 +130,7 @@ export default function Overview({
               signals={snapshot.signals}
               selected={primary.zoneCode}
               onZone={(code) => onOpenDetail('ground', code)}
-              height={260}
+              height={360}
             />
           </div>
 
@@ -600,7 +600,7 @@ export default function Overview({
             boundary={mine.boundary}
             signals={snapshot.signals}
             selected={primary.zoneCode}
-            height={220}
+            height={320}
           />
         </button>
       </Section>
@@ -615,13 +615,15 @@ export default function Overview({
           </Pill>
         }
       >
-        <div className="mt-3 widget-glass rounded-[26px] p-5 pt-8">
-          <DualChart
-            a={history.map((m) => m.movement)}
-            b={history.map((m) => m.rainfall)}
-            labels={history.map((m) => m.label)}
-            height={190}
-          />
+        <div className="mt-3 widget-glass rounded-[26px] p-5 pt-8 overflow-x-auto">
+          <div className="min-w-[520px]">
+            <DualChart
+              a={history.map((m) => m.movement)}
+              b={history.map((m) => m.rainfall)}
+              labels={history.map((m) => m.label)}
+              height={190}
+            />
+          </div>
           <p className="text-[11.5px] text-[var(--muted)] mt-2">
             Rainfall shown scaled for comparison. Movement baseline {primary.ground.baseline.toFixed(1)} mm over {snapshot.provenance.basePeriod}.
           </p>

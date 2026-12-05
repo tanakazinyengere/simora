@@ -51,7 +51,6 @@ export default function Detail({
 }: Props) {
   const [detail, setDetail] = useState<DetailType | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,15 +69,6 @@ export default function Detail({
     };
   }, [mineId, kind, zone]);
 
-  const create = async (recordKind: 'Investigation' | 'Report', title: string) => {
-    setBusy(true);
-    try {
-      await onCreateRecord(recordKind, title, detail?.zone.code || zone);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <main className="fade-in">
       <div className="pt-2 flex items-center justify-between gap-3">
@@ -92,9 +82,9 @@ export default function Detail({
 
       {!detail && !error && (
         <div className="mt-8 space-y-4" aria-busy="true">
-          <div className="h-6 w-40 rounded-full bg-white/15 animate-pulse" />
-          <div className="h-16 w-3/4 rounded-3xl bg-white/15 animate-pulse" />
-          <div className="h-64 rounded-[26px] bg-white/15 animate-pulse" />
+          <div className="h-6 w-40 rounded-full skeleton" />
+          <div className="h-16 w-3/4 rounded-3xl skeleton" />
+          <div className="h-64 rounded-[26px] skeleton" />
           <p className="text-[12px] text-white/60">Loading the observation and its evidence…</p>
         </div>
       )}
@@ -262,7 +252,7 @@ export default function Detail({
                   boundary={snapshot.mine.boundary}
                   signals={snapshot.signals}
                   selected={detail.zone.code}
-                  height={260}
+                  height={360}
                 />
                 <div className="p-4 pt-2">
                   <button
@@ -311,20 +301,6 @@ export default function Detail({
                   className="h-12 rounded-full bg-white/12 border border-white/20 text-white text-[14px] font-medium flex items-center justify-center gap-1.5 backdrop-blur"
                 >
                   <Sparkles size={15} /> Ask about this
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={() => create('Investigation', `Investigation — ${detail.zone.name} ${TITLES[detail.kind].toLowerCase()}`)}
-                  className="h-12 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium disabled:opacity-60"
-                >
-                  {busy ? 'Saving…' : 'Create Investigation'}
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={() => create('Report', `Report — ${snapshot.mine.name} ${TITLES[detail.kind].toLowerCase()}`)}
-                  className="h-12 rounded-full bg-white border border-[var(--line)] text-[14px] font-medium disabled:opacity-60"
-                >
-                  {busy ? 'Saving…' : 'Generate Report'}
                 </button>
               </div>
             </div>

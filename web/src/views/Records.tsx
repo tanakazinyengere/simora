@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronRight, FileText, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronRight, FileText } from 'lucide-react';
 import { api, formatDate, type RecordItem } from '../lib/api';
 
 const FILTERS = ['All', 'Investigation', 'Report', 'Document'] as const;
@@ -42,25 +42,6 @@ export default function Records({
   useEffect(() => {
     load();
   }, []);
-
-  const create = async (kind: 'Investigation' | 'Report') => {
-    setBusy(true);
-    try {
-      await api.createRecord({
-        mineId,
-        kind,
-        title: `${kind} — ${mineName}`,
-        summary: `Raised from ${mineName} overview context.`,
-      });
-      await load();
-      onChanged();
-      setNotice(`${kind} created and linked to ${mineName}.`);
-    } catch {
-      setNotice('Could not create the record. Sign in again and retry.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const advance = async (record: RecordItem) => {
     const next = record.kind === 'Report' ? 'final' : record.status === 'open' ? 'in_review' : 'closed';
@@ -145,28 +126,8 @@ export default function Records({
         </div>
 
         <div className="min-w-0 space-y-3 mt-6 lg:mt-0">
-          <div className="widget-glass rounded-[24px] p-5">
-            <p className="text-[13px] text-[var(--muted)]">Create from this mine</p>
-            <p className="text-[15px] font-semibold mt-1">{mineName}</p>
-            <div className="grid grid-cols-1 gap-3 mt-4">
-              <button
-                onClick={() => create('Investigation')}
-                disabled={busy}
-                className="h-12 rounded-full bg-[var(--ink)] text-white text-[14px] font-medium disabled:opacity-60 flex items-center justify-center gap-1.5"
-              >
-                <Plus size={15} /> New Investigation
-              </button>
-              <button
-                onClick={() => create('Report')}
-                disabled={busy}
-                className="h-12 rounded-full bg-white border border-[var(--line)] text-[14px] font-medium disabled:opacity-60 flex items-center justify-center gap-1.5"
-              >
-                <Plus size={15} /> New Report
-              </button>
-            </div>
-          </div>
           <p className="text-[12px] text-white/65 leading-relaxed">
-            Records are scoped to your organisation. Creating one writes an audit entry against your account.
+            Records are scoped to your organisation. Generating reports and investigations is done inside Ask SIMORA.
           </p>
         </div>
       </div>
