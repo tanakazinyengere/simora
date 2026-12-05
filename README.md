@@ -123,10 +123,14 @@ docs/reference/          original UI artifact exports
   to the API or UI.
 - **The site map is a schematic.** It is explicitly labelled as not a geographic
   map; no imagery is implied. Zone geometry is stored as normalised polygons.
-- **The assistant is retrieval + composition, not an LLM.** It cannot state
-  anything absent from the computed snapshot, which is the safety property the
-  product needs, but it does not answer open-ended questions outside the
-  taxonomy.
+- **The assistant is retrieval + composition, with an optional CAIMEX layer.**
+  Answers are always composed from the mine's computed snapshot, so the model
+  can only explain numbers the platform holds. When `CAIMEX_API_KEY` is set,
+  Ask SIMORA routes through CAIMEX (`CAIMEX_BASE_URL`, default
+  `https://api.caimex.ai/v1`, model `CAIMEX_DEFAULT_MODEL`, default
+  `caimex/auto`) and returns a polished reply; when it is missing or the
+  gateway fails, the deterministic grounded answer is returned unchanged with
+  `source: 'grounded'`. The UI labels which path produced each answer.
 - **Storage is SQLite** (`node:sqlite`, no native build step) for a
   self-contained local application. The schema mirrors the specified relational
   model; moving to Postgres/PostGIS and object storage is a repository-layer

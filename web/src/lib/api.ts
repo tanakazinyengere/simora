@@ -239,6 +239,8 @@ export type AssistantReply = {
   confidence: string;
   followUps: string[];
   generatedAt: string;
+  source?: 'caimex' | 'grounded';
+  model?: string;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

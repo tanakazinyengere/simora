@@ -364,6 +364,11 @@ export function AskSheet({
                   <span className="font-semibold text-[var(--ink)]">Limits. </span>
                   {message.reply.limits}
                 </p>
+                <p className="text-[10.5px] text-[var(--faint)] mt-2">
+                  {message.reply.source === 'caimex'
+                    ? `Answered by CAIMEX${message.reply.model ? ` (${message.reply.model})` : ''} from this mine's grounded evidence.`
+                    : 'Grounded answer from this mine\'s stored observations (CAIMEX not configured).'}
+                </p>
                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                   {message.reply.evidence.slice(0, 4).map((item) => (
                     <span key={item.label} className="text-[10.5px] bg-[var(--surface-2)] border border-[var(--line)] rounded-full px-2 py-1">

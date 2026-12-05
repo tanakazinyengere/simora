@@ -12,8 +12,15 @@
     "not_found_handling": "single-page-application"
   },
   "vars": {
-    "TURSO_DATABASE_URL": "libsql://simora-snashco.aws-ap-southeast-1.turso.io"
+    "TURSO_DATABASE_URL": "libsql://simora-snashco.aws-ap-southeast-1.turso.io",
+    "CAIMEX_BASE_URL": "https://api.caimex.ai/v1",
+    "CAIMEX_DEFAULT_MODEL": "caimex/auto"
   }
+  // CAIMEX_API_KEY is a secret. Set it once with:
+  //   npx wrangler secret put CAIMEX_API_KEY
+  // or in the Cloudflare dashboard: Workers & Pages -> simoka -> Settings -> Variables.
+  // When it is missing or the gateway fails, Ask SIMORA falls back to the
+  // deterministic grounded answer.
   // TURSO_AUTH_TOKEN is a secret. Set it once with:
   //   npx wrangler secret put TURSO_AUTH_TOKEN
   // or in the Cloudflare dashboard: Workers & Pages → simoka → Settings → Variables.

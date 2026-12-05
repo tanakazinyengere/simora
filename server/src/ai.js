@@ -138,7 +138,8 @@ export async function generateAnswer({ snapshot, question, context = '', env = {
       source: 'caimex',
       model: data?.model || model,
     };
-  } catch {
+  } catch (error) {
+    if (typeof console !== 'undefined') console.warn('[caimex] gateway failed, using grounded answer:', error?.message || error);
     return { ...grounded, source: 'grounded' };
   } finally {
     clearTimeout(timer);
