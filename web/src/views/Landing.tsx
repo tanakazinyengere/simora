@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LockKeyhole, Mail } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import Logo from '../components/Logo';
 import { api, type User } from '../lib/api';
 
@@ -11,6 +11,7 @@ type Props = {
 export default function Landing({ onAuth, onGetStarted }: Props) {
   const [showAuth, setShowAuth] = useState(false);
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -115,29 +116,30 @@ export default function Landing({ onAuth, onGetStarted }: Props) {
                 </li>
               ))}
             </ul>
+
+            <button
+              type="button"
+              onClick={onGetStarted}
+              className="mt-8 btn-sheen inline-flex items-center justify-center h-12 px-7 rounded-2xl bg-white text-[var(--ink)] text-[14px] font-semibold shadow-[0_10px_30px_rgba(5,18,26,0.25)]"
+            >
+              Get started
+            </button>
           </section>
 
           <section className="w-full max-w-[420px] justify-self-center lg:justify-self-end">
             <div className="rounded-[28px] bg-[rgba(255,255,255,0.94)] backdrop-blur-xl border border-white/60 shadow-[0_30px_80px_rgba(5,18,26,0.35)] p-6 sm:p-7 slide-up">
               {!showAuth ? (
               <div className="space-y-4">
-                <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Get started</h2>
+                <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Sign in</h2>
                 <p className="text-[13px] text-[var(--muted)] leading-relaxed">
-                  Create your account, choose a plan, and set up your mine for review.
+                  Access your workspace. New here? Use Get started on the left.
                 </p>
                 <button
                   type="button"
-                  onClick={onGetStarted}
+                  onClick={() => setShowAuth(true)}
                   className="btn-sheen w-full h-12 rounded-2xl bg-[var(--ink)] text-white text-[14px] font-semibold"
                 >
-                  Get started
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAuth(true)}
-                  className="w-full h-11 rounded-2xl border border-[var(--line)] text-[13px] font-medium"
-                >
-                  Already have an account? Sign in
+                  Sign in
                 </button>
               </div>
             ) : (
@@ -171,6 +173,7 @@ export default function Landing({ onAuth, onGetStarted }: Props) {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      autoComplete="email"
                       className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-3.5 text-[15px] outline-none focus:border-[var(--accent)]"
                     />
                   </div>
@@ -181,11 +184,20 @@ export default function Landing({ onAuth, onGetStarted }: Props) {
                     <LockKeyhole size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]" />
                     <input
                       required
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-3.5 text-[15px] outline-none focus:border-[var(--accent)]"
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-10 text-[15px] outline-none focus:border-[var(--accent)]"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]"
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
                   </div>
                 </label>
 

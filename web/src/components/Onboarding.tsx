@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, LockKeyhole, Mail, Satellite, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, Satellite, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 import { api, type User } from '../lib/api';
 
@@ -22,6 +22,7 @@ export default function Onboarding({ onAuth, onBack }: Props) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const submitSignup = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -139,7 +140,8 @@ export default function Onboarding({ onAuth, onBack }: Props) {
                     <span className="text-[12px] font-medium text-[var(--muted)]">Password</span>
                     <div className="relative mt-1.5">
                       <LockKeyhole size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]" />
-                      <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-3.5 text-[15px] outline-none focus:border-[var(--accent)]" />
+                      <input required type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-10 text-[15px] outline-none focus:border-[var(--accent)]" />
+                      <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                     </div>
                   </label>
                   {error && <p role="alert" className="text-[12.5px] leading-relaxed text-[var(--amber)] bg-[var(--amber-soft)] rounded-xl px-3 py-2.5">{error}</p>}
@@ -167,7 +169,8 @@ export default function Onboarding({ onAuth, onBack }: Props) {
                     <span className="text-[12px] font-medium text-[var(--muted)]">Password</span>
                     <div className="relative mt-1.5">
                       <LockKeyhole size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]" />
-                      <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-3.5 text-[15px] outline-none focus:border-[var(--accent)]" />
+                      <input required type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" className="w-full h-12 rounded-2xl border border-[var(--line)] bg-white pl-10 pr-10 text-[15px] outline-none focus:border-[var(--accent)]" />
+                      <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--faint)]">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                     </div>
                   </label>
                   {error && <p role="alert" className="text-[12.5px] leading-relaxed text-[var(--amber)] bg-[var(--amber-soft)] rounded-xl px-3 py-2.5">{error}</p>}

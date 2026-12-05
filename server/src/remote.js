@@ -70,7 +70,7 @@ export class QueuedWriter {
   exec(sql) {
     for (const statement of String(sql).split(';')) {
       const trimmed = statement.trim();
-      if (trimmed) this.queue.push({ sql: trimmed });
+      if (trimmed) this.queue.push({ sql: trimmed, args: [] });
     }
   }
 
@@ -89,7 +89,7 @@ export class QueuedWriter {
   async flush(chunk = 400) {
     let written = 0;
     while (this.queue.length) {
-      const batch = this.queue.splice(0, chunk);
+      const batch = this.queue.splice(0, chunk).map((entry) => ({ sql: entry.sql, args: entry.args || [] }));
       await this.client.batch(batch, 'write');
       written += batch.length;
     }
