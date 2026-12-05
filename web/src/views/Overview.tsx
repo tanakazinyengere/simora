@@ -661,19 +661,10 @@ export default function Overview({
       </Section>
 
         </div>
-        <aside className="hidden lg:block sticky top-6 space-y-5">
+        <aside className="hidden lg:block sticky top-6 space-y-4">
           <div className="widget-glass rounded-[24px] p-4">
             <p className="text-[12px] text-[var(--faint)]">Site layout</p>
-            <OsmMap
-              latitude={mine.latitude}
-              longitude={mine.longitude}
-              extentKm={Math.max(0.35, Math.sqrt(mine.areaHa * 10000) / 2000)}
-              boundary={mine.boundary}
-              signals={snapshot.signals}
-              selected={primary.zoneCode}
-              height={240}
-            />
-            <button onClick={() => onOpenMap()} className="mt-3 w-full h-9 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[12.5px] font-semibold">
+            <button onClick={() => onOpenMap()} className="mt-2 w-full h-9 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[12.5px] font-semibold">
               Open full map
             </button>
           </div>
