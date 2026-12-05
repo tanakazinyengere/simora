@@ -19,3 +19,4 @@ worker/dist/
 server/bootstrap.log
 server/.turso-token
 *.log
+web/tsconfig.tsbuildinfo
