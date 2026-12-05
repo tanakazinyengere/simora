@@ -10,7 +10,7 @@ import { db, all, get, run } from './db.js';
 import { setRepo, sqliteRepo } from './repo.js';
 import { buildSnapshot } from './intelligence.js';
 import { seed, seedWorkspace, mines, ORG_ID } from './seed.js';
-import { ingestMine } from './copernicus.js';
+import { ingestMine, fetchElevation } from './copernicus.js';
 import { storeSnapshots, INSERT_SNAPSHOT } from './snapshots.js';
 import { createRemoteClient, ensureRemoteSchema, QueuedWriter } from './remote.js';
 
@@ -21,13 +21,13 @@ const days = Number(process.argv.find((entry) => entry.startsWith('--days='))?.s
 
 const INSERT_OBS = `INSERT OR REPLACE INTO observations (id, mine_id, zone_id, observed_at, sensor, valid_pixels_pct, cloud_pct,
   displacement_mm, rainfall_mm, ndvi, ndwi, ndmi, water_level_pct, dust_pm10, pm2_5, temp_c, humidity_pct,
-  wind_kph, wind_deg, fos, seismic_mm_s, scene_id, source)
-  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
+  wind_kph, wind_deg, soil_moisture, solar_mj, fos, seismic_mm_s, sar_backscatter_db, scene_id, source)
+  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
 
 const observationArgs = (row) => [
   row.id, row.mineId, row.zoneId, row.observedAt, row.sensor, row.validPixels, row.cloud,
   row.displacement, row.rainfall, row.ndvi, row.ndwi, row.ndmi, row.water, row.pm10, row.pm25,
-  row.temperature, row.humidity, row.windKph, row.windDeg, row.fos, row.seismic, row.sceneId, row.source,
+  row.temperature, row.humidity, row.windKph, row.windDeg, row.soilMoisture, row.solarMj, row.fos, row.seismic, row.sarBackscatter, row.sceneId, row.source,
 ];
 
 function descriptor(mine) {
@@ -70,6 +70,11 @@ async function main() {
       await seed({ force: args.has('--force') });
       console.log('[bootstrap] modelled mines ready');
     }
+    // Real elevation for every mine (Open-Meteo).
+    for (const mine of mines) {
+      const elevation = await fetchElevation(mine.latitude, mine.longitude);
+      if (elevation != null) run('UPDATE mines SET elevation_m = ? WHERE id = ?', elevation, mine.id);
+    }
     await ingestAll(async (rows) => {
       db.exec('BEGIN');
       try {
@@ -107,6 +112,15 @@ async function main() {
     await seedWorkspace(writer, { force: true });
     const written = await writer.flush();
     console.log(`[bootstrap] seeded ${written} statements into Turso (${ORG_ID})`);
+  }
+  // Real elevation for every mine (Open-Meteo).
+  for (const mine of mines) {
+    const elevation = await fetchElevation(mine.latitude, mine.longitude);
+    if (elevation != null) {
+      const writer = new QueuedWriter(client);
+      writer.run('UPDATE mines SET elevation_m = ? WHERE id = ?', elevation, mine.id);
+      await writer.flush();
+    }
   }
 
   await ingestAll(async (rows) => {

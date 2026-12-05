@@ -236,12 +236,73 @@ async function getJson(url) {
   return response.json();
 }
 
+/**
+ * Search Sentinel-1 GRD scenes over the mine in the window.
+ */
+export async function searchSarPasses({ latitude, longitude, days = 90, limit = 120 }) {
+  const pad = 0.12;
+  const bbox = [longitude - pad, latitude - pad, longitude + pad, latitude + pad];
+  const end = new Date();
+  const start = new Date(end.getTime() - days * day);
+  const response = await fetch(STAC_SEARCH, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      collections: ['sentinel-1-grd'],
+      bbox,
+      datetime: `${start.toISOString()}/${end.toISOString()}`,
+      limit,
+    }),
+  });
+  if (!response.ok) throw new Error(`SAR STAC search failed (${response.status})`);
+  const collection = await response.json();
+  return collection.features || [];
+}
+
+/** Sample one Sentinel-1 GRD scene: mean VV backscatter (dB) over the mine. */
+export async function sampleSarPass(item, mine) {
+  const epsg = item.properties['proj:epsg'] || 32635;
+  const center = latLonToUtm(mine.latitude, mine.longitude, epsg);
+  const extent = mine.extent_km * 1000 + 600;
+  const bbox = [center.easting - extent, center.northing - extent, center.easting + extent, center.northing + extent];
+  const assets = item.assets || {};
+  const href = assetHref(assets, ['vv', 'VV']);
+  if (!href) return null;
+  const window = await readWindow(href, bbox);
+  if (!window) return null;
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < window.data.length; i += 1) {
+    const v = window.data[i];
+    if (!Number.isFinite(v) || v <= 0) continue;
+    sum += v;
+    n += 1;
+  }
+  if (!n) return null;
+  const meanLinear = sum / n;
+  return 10 * Math.log10(meanLinear);
+}
+
+/**
+ * Real elevation (metres) for a location from the Open-Meteo elevation API.
+ */
+export async function fetchElevation(latitude, longitude) {
+  try {
+    const url = `https://api.open-meteo.com/v1/elevation?latitude=${latitude}&longitude=${longitude}`;
+    const payload = await getJson(url);
+    const value = Array.isArray(payload.elevation) ? payload.elevation[0] : payload.elevation;
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Real daily weather for the mine, keyed by ISO date. */
 export async function fetchWeather(latitude, longitude, startDate, endDate) {
   const url =
     `${ARCHIVE}?latitude=${latitude}&longitude=${longitude}` +
     `&start_date=${startDate}&end_date=${endDate}` +
-    '&daily=precipitation_sum,temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_max,wind_direction_10m_dominant' +
+    '&daily=precipitation_sum,temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_max,wind_direction_10m_dominant,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum' +
     '&timezone=UTC';
   const payload = await getJson(url);
   const daily = payload.daily || {};
@@ -253,6 +314,8 @@ export async function fetchWeather(latitude, longitude, startDate, endDate) {
       humidity: daily.relative_humidity_2m_mean?.[index] ?? null,
       windKph: daily.wind_speed_10m_max?.[index] ?? null,
       windDeg: daily.wind_direction_10m_dominant?.[index] ?? null,
+      soilMoisture: daily.soil_moisture_0_to_7cm_mean?.[index] ?? null,
+      solarMj: daily.shortwave_radiation_sum?.[index] ?? null,
     });
   });
   return byDate;
@@ -338,10 +401,29 @@ export function accumulateSurfaceChange(series) {
   });
 }
 
+/**
+ * Nearest Sentinel-1 backscatter (dB) for a given date, within 6 days.
+ */
+function sarBackscatterFor(sar, date) {
+  if (!sar || !sar.size) return null;
+  if (sar.has(date)) return round(sar.get(date), 2);
+  const target = new Date(`${date}T00:00:00Z`).getTime();
+  let best = null;
+  let bestDelta = 6 * 86_400_000;
+  for (const [d, v] of sar) {
+    const delta = Math.abs(new Date(`${d}T00:00:00Z`).getTime() - target);
+    if (delta < bestDelta) {
+      bestDelta = delta;
+      best = v;
+    }
+  }
+  return best == null ? null : round(best, 2);
+}
+
 /** Zones need at least this share of usable pixels before a pass is stored. */
 export const MIN_VALID_PCT = 10;
 
-export function buildObservations({ mine, passes, weather, air, seismic, season }) {
+export function buildObservations({ mine, passes, weather, air, seismic, sar, season }) {
   const rows = [];
   const cumulative = new Map();
   const previous = new Map();
@@ -403,8 +485,11 @@ export function buildObservations({ mine, passes, weather, air, seismic, season 
         humidity: round(weatherDay.humidity ?? 55, 0),
         windKph: round(weatherDay.windKph ?? 12, 0),
         windDeg: round(weatherDay.windDeg ?? 270, 0),
+        soilMoisture: weatherDay.soilMoisture != null ? round(weatherDay.soilMoisture, 3) : null,
+        solarMj: weatherDay.solarMj != null ? round(weatherDay.solarMj, 2) : null,
         fos: round(fos, 2),
         seismic: round((seismic?.get?.(date) ?? 0), 1),
+        sarBackscatter: sarBackscatterFor(sar, date),
         sceneId: pass.id,
         source: 'copernicus-stac',
       });
@@ -425,6 +510,28 @@ export function seasonalIndex(dayOfYear) {
 /** Full pipeline: STAC → pixels → rows. */
 export async function ingestMine(mine, { days = 90, passesLimit = 30, onProgress = () => {} } = {}) {
   const items = await searchPasses({ latitude: mine.latitude, longitude: mine.longitude, days });
+
+  // Sentinel-1 SAR backscatter: one best scene per date.
+  const sarByDate = new Map();
+  try {
+    const sarItems = await searchSarPasses({ latitude: mine.latitude, longitude: mine.longitude, days });
+    const byDate = new Map();
+    for (const item of sarItems) {
+      const date = item.properties.datetime.slice(0, 10);
+      const current = byDate.get(date);
+      if (!current) byDate.set(date, item);
+    }
+    for (const [date, item] of byDate) {
+      try {
+        const value = await sampleSarPass(item, mine);
+        if (value != null) sarByDate.set(date, value);
+      } catch {
+        /* skip unreadable SAR scene */
+      }
+    }
+  } catch {
+    /* SAR unavailable; continue without it */
+  }
 
   // One pass per date; prefer the scene with the least cloud over the tile.
   const byDate = new Map();
@@ -477,6 +584,7 @@ export async function ingestMine(mine, { days = 90, passesLimit = 30, onProgress
     weather,
     air,
     seismic,
+    sar: sarByDate,
     season: (iso) => seasonalIndex(Math.floor((new Date(iso) - new Date(Date.UTC(new Date(iso).getUTCFullYear(), 0, 0))) / day)),
   });
 

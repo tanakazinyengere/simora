@@ -22,6 +22,10 @@ function ensureColumn(table, column, ddl) {
 ensureColumn('users', 'is_god', 'is_god INTEGER NOT NULL DEFAULT 0');
 ensureColumn('observations', 'scene_id', 'scene_id TEXT');
 ensureColumn('observations', 'source', "source TEXT NOT NULL DEFAULT 'model'");
+ensureColumn('observations', 'soil_moisture', 'soil_moisture REAL');
+ensureColumn('observations', 'solar_mj', 'solar_mj REAL');
+ensureColumn('observations', 'sar_backscatter_db', 'sar_backscatter_db REAL');
+ensureColumn('mines', 'elevation_m', 'elevation_m REAL');
 
 export const nowIso = () => new Date().toISOString();
 
